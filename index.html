@@ -1,0 +1,7471 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
+
+<title>Gestion Pharmacie Ramba ERP</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --primary:#075e54;
+  --secondary:#0d9488;
+  --background:#f1f5f9;
+  --white:#ffffff;
+  --text:#17212b;
+  --muted:#64748b;
+  --danger:#dc2626;
+  --warning:#d97706;
+  --success:#15803d;
+  --border:#e2e8f0;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--background);
+  color:var(--text);
+}
+
+button,input,select,textarea {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.hidden {
+  display:none !important;
+}
+
+.app-header {
+  background:var(--primary);
+  color:white;
+  padding:15px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.app-header h2 {
+  margin:0;
+  font-size:18px;
+}
+
+.status {
+  font-size:12px;
+  color:#bbf7d0;
+}
+
+.container {
+  width:100%;
+  max-width:1200px;
+  margin:auto;
+  padding:15px;
+}
+
+.card {
+  background:white;
+  padding:16px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  margin-bottom:15px;
+}
+
+.card h3 {
+  margin-top:0;
+  color:var(--primary);
+}
+
+.btn {
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  background:var(--primary);
+  color:white;
+  font-weight:600;
+}
+
+.btn-secondary {
+  background:var(--secondary);
+}
+
+.btn-danger {
+  background:var(--danger);
+}
+
+.btn-warning {
+  background:var(--warning);
+}
+
+.btn-light {
+  background:#e2e8f0;
+  color:#17212b;
+}
+
+.form-group {
+  margin-bottom:13px;
+}
+
+.form-group label {
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:white;
+}
+
+.login-screen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.login-card {
+  background:white;
+  width:100%;
+  max-width:420px;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 8px 30px #00000012;
+}
+
+.login-card h1 {
+  text-align:center;
+  color:var(--primary);
+  font-size:23px;
+}
+
+.login-card p {
+  text-align:center;
+  color:var(--muted);
+}
+
+.layout {
+  display:flex;
+  min-height:calc(100vh - 60px);
+}
+
+.sidebar {
+  width:240px;
+  background:white;
+  border-right:1px solid var(--border);
+  padding:12px;
+  flex-shrink:0;
+}
+
+.sidebar button {
+  width:100%;
+  text-align:left;
+  margin-bottom:6px;
+  padding:12px;
+  background:white;
+  color:var(--text);
+  border:0;
+  border-radius:8px;
+}
+
+.sidebar button:hover {
+  background:#ccfbf1;
+  color:var(--primary);
+}
+
+.main-content {
+  flex:1;
+  min-width:0;
+  padding:15px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+}
+
+.stat-card {
+  background:white;
+  padding:17px;
+  border-radius:12px;
+  border-left:4px solid var(--secondary);
+}
+
+.stat-card strong {
+  display:block;
+  font-size:22px;
+  margin-top:8px;
+}
+
+.table-wrap {
+  width:100%;
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+  min-width:600px;
+}
+
+th,td {
+  padding:11px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  font-size:13px;
+}
+
+th {
+  background:#f8fafc;
+  color:var(--primary);
+}
+
+.alert {
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+
+.alert-danger {
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+.alert-warning {
+  background:#fef3c7;
+  color:#92400e;
+}
+
+.alert-success {
+  background:#dcfce7;
+  color:#166534;
+}
+
+@media(max-width:750px) {
+  .layout {
+    display:block;
+  }
+
+  .sidebar {
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+
+  .sidebar button {
+    font-size:12px;
+    padding:10px 7px;
+    margin:0;
+  }
+
+  .main-content {
+    padding:10px;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printInvoice,
+  #printInvoice * {
+    visibility: visible;
+  }
+
+  #printInvoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #printInvoice table {
+    min-width: 0;
+  }
+}
+
+
+  
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+
+
+  
+</head>
+
+<body>
+
+<!-- CONNEXION -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1>💊 PHARMACIE RAMBA ERP</h1>
+    <p>Gestion intégrée des deux pharmacies</p>
+    <p>Votre santé, notre priorité</p>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input id="loginEmail" type="email"
+             placeholder="Votre adresse email">
+    </div>
+
+    <div class="form-group">
+      <label>Mot de passe</label>
+      <input id="loginPassword" type="password"
+             placeholder="Votre mot de passe">
+    </div>
+
+    <button class="btn" style="width:100%"
+            onclick="login()">
+      Se connecter
+    </button>
+
+    <p id="loginMessage"></p>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+<section id="appScreen" class="hidden">
+
+  <header class="app-header">
+    <div>
+      <h2>💊 PHARMACIE RAMBA ERP</h2>
+      <span class="status">● Système connecté</span>
+    </div>
+
+    <div>
+      <span id="loggedUser"></span>
+      <button class="btn btn-light"
+              onclick="logout()">
+        Déconnexion
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <nav class="sidebar" id="mainSidebar">
+
+      <button onclick="showPage('dashboard')">
+        🏠 Accueil
+      </button>
+
+      <button onclick="showPage('branches')">
+        🏥 Pharmacies
+      </button>
+
+      <button onclick="showPage('employees')">
+        👥 Employés
+      </button>
+
+      <button onclick="showPage('medicines')">
+        💊 Médicaments
+      </button>
+
+      <button onclick="showPage('stock')">
+        📦 Gestion du stock
+      </button>
+
+      <button onclick="showPage('reception')">
+        ➕ Réception stock
+      </button>
+
+      <button onclick="showPage('sales')">
+        🛒 Ventes
+      </button>
+
+<button onclick="showPage('caisse')">
+  💰 Caisse
+</button>
+
+<button onclick="showPage('depenses')">
+  💸 Dépenses
+</button>
+
+<button onclick="showPage('dettes')">
+  📑 Dettes & Recouvrement
+</button>
+
+ <button onclick="showPage('companyPayments')">
+  🏢 Paiements des entreprises
+</button>
+
+<button onclick="showPage('alerts')">
+  🔔 Alertes
+</button>
+
+      
+      <button onclick="showPage('invoices')">
+        🧾 Factures
+      </button>
+
+      <button onclick="showPage('reports')">
+        📊 Rapports
+      </button>
+
+      <button onclick="showPage('history')">
+        📚 Historique
+      </button>
+
+    </nav>
+
+    <main class="main-content">
+      <div id="pageContent">
+        <div class="card">
+          Chargement de l'application...
+        </div>
+      </div>
+    </main>
+
+  </div>
+</section>
+
+<script>
+
+
+
+const SUPABASE_URL = "https://gwdpackjwievyltgisxt.supabase.co";
+
+const SUPABASE_ANON_KEY = "sb_publishable_vtwOeZNrpNu-wd_udzmg3g_C4Up87ag";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+// Client ya kabiri ikoreshwa mu gukora compte z'abakozi
+// Ntihindura session ya Super Admin.
+
+const employeeAuthClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false
+    }
+  }
+);
+
+
+
+  
+
+
+/* =====================================
+   ETAT DE L'APPLICATION
+===================================== */
+
+let currentUser = null;
+let currentProfile = null;
+let currentMemberships = [];
+let currentBranches = [];
+let currentBranch = null;
+let currentRole = null;
+let currentPage = "dashboard";
+
+let medicinesCache = [];
+let stockCache = [];
+let saleCart = [];
+
+let isLoading = false;
+
+
+/* =====================================
+   ROLES AUTORISES
+===================================== */
+
+const ROLES = {
+  SUPER_ADMIN: "SUPER_ADMIN",
+  DIRECTOR: "DIRECTOR",
+  BRANCH_MANAGER: "BRANCH_MANAGER",
+  PHARMACIST: "PHARMACIST",
+  STOREKEEPER: "STOREKEEPER",
+  CASHIER: "CASHIER",
+  ACCOUNTANT: "ACCOUNTANT"
+};
+
+
+/* =====================================
+   OUTILS GENERAUX
+===================================== */
+
+function el(id) {
+  return document.getElementById(id);
+}
+
+function showMessage(message, type = "success") {
+  const box = document.createElement("div");
+
+  box.className = "alert " +
+    (type === "danger"
+      ? "alert-danger"
+      : type === "warning"
+      ? "alert-warning"
+      : "alert-success");
+
+  box.textContent = message;
+
+  const page = el("pageContent");
+
+  if (page) {
+    page.prepend(box);
+
+    setTimeout(() => {
+      box.remove();
+    }, 5000);
+  } else {
+    alert(message);
+  }
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatMoney(value) {
+  return new Intl.NumberFormat("fr-FR").format(
+    Number(value || 0)
+  ) + " BIF";
+}
+
+
+/* =====================================
+   IDENTIFICATION SUPER ADMIN
+===================================== */
+
+function isSuperAdmin(){
+  return (
+    currentUser?.email?.toLowerCase() ===
+    "superadmin@gmail.com"
+  );
+}
+
+
+/* =====================================
+   CONTROLE DES DROITS
+===================================== */
+
+
+function hasRole(...roles) {
+  if (isSuperAdmin()) return true;
+
+  return roles.includes(
+    String(currentRole || "").toUpperCase()
+  );
+}
+
+function canManageEmployees() {
+  return isSuperAdmin();
+}
+
+function canManageBranches() {
+  return isSuperAdmin();
+}
+
+// Gestionnaire ashobora gucunga imiti yose
+function canManageMedicines() {
+  return hasRole(
+    ROLES.DIRECTOR,
+    ROLES.BRANCH_MANAGER,
+    ROLES.PHARMACIST
+  );
+}
+
+// Gestionnaire ashobora kwakira stock
+function canReceiveStock() {
+  return hasRole(
+    ROLES.DIRECTOR,
+    ROLES.BRANCH_MANAGER,
+    ROLES.STOREKEEPER,
+    ROLES.PHARMACIST
+  );
+}
+
+// Gestionnaire ashobora kugurisha
+function canSell() {
+  return hasRole(
+    ROLES.DIRECTOR,
+    ROLES.BRANCH_MANAGER,
+    ROLES.PHARMACIST,
+    ROLES.CASHIER
+  );
+}
+
+// Gestionnaire ashobora kubona rapports
+function canViewReports() {
+  return hasRole(
+    ROLES.DIRECTOR,
+    ROLES.BRANCH_MANAGER,
+    ROLES.ACCOUNTANT
+  );
+}
+
+// Ibikorwa vyose vyo muri pharmacie
+function canManageBranchOperations() {
+  return hasRole(
+    ROLES.BRANCH_MANAGER
+  );
+}
+
+
+
+  
+
+
+/* =====================================
+   AFFICHAGE DES PAGES
+===================================== */
+
+
+
+
+
+
+async function showPage(page) {
+  currentPage = page;
+
+  const content = el("pageContent");
+
+  if (!content) {
+    console.error("ERREUR : #pageContent est introuvable dans le HTML.");
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      <p>Chargement en cours...</p>
+    </div>
+  `;
+
+  try {
+    switch (page) {
+
+      case "dashboard":
+        await renderDashboard();
+        break;
+
+      case "branchOverview":
+        await renderBranchOverview();
+        break;
+
+      case "branches":
+        await renderBranches();
+        break;
+
+      case "employees":
+        await renderEmployees();
+        break;
+
+      case "medicines":
+        await renderMedicines();
+        break;
+
+      case "stock":
+        await renderStock();
+        break;
+
+      case "reception":
+        await renderReception();
+        break;
+
+      case "sales":
+        await renderSales();
+        break;
+
+      case "caisse":
+        await renderCashRegister();
+        break;
+
+      case "depenses":
+        await renderExpenses();
+        break;
+
+      case "dettes":
+        await renderDebts();
+        break;
+
+      // NOUVELLE PAGE : PAIEMENTS DES ENTREPRISES
+      case "companyPayments":
+        await renderCompanyPayments();
+        break;
+
+      case "alerts":
+        await renderAlerts();
+        break;
+
+      case "invoices":
+        await renderInvoices();
+        break;
+
+      case "reports":
+        await renderReports();
+        break;
+
+      case "history":
+        await renderHistory();
+        break;
+
+      default:
+        content.innerHTML = `
+          <div class="card">
+            <h3>Page introuvable</h3>
+            <p>Cette page n'existe pas.</p>
+          </div>
+        `;
+    }
+
+  } catch (error) {
+    console.error("Erreur showPage:", error);
+
+    const currentContent = el("pageContent");
+
+    if (currentContent) {
+      currentContent.innerHTML = `
+        <div class="card" style="color:red">
+          <h3>Erreur de chargement</h3>
+          <p>${escapeHTML(error.message || "Erreur inconnue")}</p>
+        </div>
+      `;
+    }
+  }
+}
+
+
+
+/*
+  FIN PARTIE 1/4
+  Ne ferme pas encore les balises script/body/html.
+  La suite sera ajoutée dans PARTIE 2/4.
+*/
+
+/* =====================================
+   PARTIE 2/4
+   AUTHENTIFICATION ET PHARMACIES
+===================================== */
+
+
+/* =====================================
+   NETTOYAGE DES DONNEES
+===================================== */
+
+function clearUserData() {
+  currentUser = null;
+  currentProfile = null;
+  currentMemberships = [];
+  currentBranches = [];
+  currentBranch = null;
+  currentRole = null;
+  currentPage = "dashboard";
+
+  medicinesCache = [];
+  stockCache = [];
+  saleCart = [];
+}
+
+
+/* =====================================
+   CONNEXION
+===================================== */
+
+
+async function login() {
+  const email = el("loginEmail")?.value.trim().toLowerCase();
+  const password = el("loginPassword")?.value;
+  const message = el("loginMessage");
+
+  if (!email || !password) {
+    if (message) {
+      message.textContent = "Veuillez saisir votre email et mot de passe.";
+      message.style.color = "red";
+    }
+    return;
+  }
+
+  if (message) {
+    message.textContent = "Connexion en cours...";
+    message.style.color = "#075e54";
+  }
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    console.log("AUTH OK:", currentUser.email);
+
+    await loadUserData();
+
+    console.log("PROFILE:", currentProfile);
+    console.log("ROLE:", currentRole);
+    console.log("BRANCHES:", currentBranches);
+    console.log("BRANCH:", currentBranch);
+
+    el("loginScreen").classList.add("hidden");
+    el("appScreen").classList.remove("hidden");
+
+    el("loggedUser").textContent =
+      currentProfile?.full_name || currentUser.email;
+
+    await showPage("dashboard");
+
+  } catch (error) {
+    console.error("LOGIN ERROR:", error);
+
+    if (message) {
+      message.textContent =
+        "Erreur de connexion : " +
+        (error.message || "Erreur inconnue");
+
+      message.style.color = "red";
+    }
+
+    // Garder l'écran de connexion visible
+    el("loginScreen")?.classList.remove("hidden");
+    el("appScreen")?.classList.add("hidden");
+  }
+}
+
+
+
+/* =====================================
+   DECONNEXION
+===================================== */
+
+async function logout() {
+  if (!confirm("Voulez-vous vraiment vous déconnecter ?")) {
+    return;
+  }
+
+  try {
+    await supabaseClient.auth.signOut();
+  } catch (error) {
+    console.error(error);
+  }
+
+  clearUserData();
+
+  el("appScreen").classList.add("hidden");
+  el("loginScreen").classList.remove("hidden");
+
+  el("loginEmail").value = "";
+  el("loginPassword").value = "";
+  el("loginMessage").textContent = "";
+}
+
+
+/* =====================================
+   CHARGEMENT DU PROFIL
+===================================== */
+
+async function loadUserData() {
+  if (!currentUser) {
+    throw new Error("Utilisateur non connecté.");
+  }
+
+  const email = currentUser.email?.toLowerCase();
+
+  /*
+    SUPER ADMIN:
+    Il est reconnu par son adresse email.
+    Les politiques RLS doivent également
+    autoriser ses opérations dans Supabase.
+  */
+
+  if (email === "superadmin@gmail.com") {
+    currentRole = ROLES.SUPER_ADMIN;
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("id,full_name,email,phone,system_role,is_active")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    currentProfile = profile || {
+      id: currentUser.id,
+      full_name: "Super Administrator",
+      email: currentUser.email,
+      system_role: "SUPER_ADMIN",
+      is_active: true
+    };
+
+    if (currentProfile.is_active === false) {
+      throw new Error("Ce compte Super Admin est désactivé.");
+    }
+
+    await loadBranches();
+
+    return;
+  }
+
+
+  /* =====================================
+     UTILISATEUR NORMAL
+  ===================================== */
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from("profiles")
+      .select("id,full_name,email,phone,system_role,is_active")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  if (!profile) {
+    throw new Error("Profil utilisateur introuvable.");
+  }
+
+  if (profile.is_active !== true) {
+    throw new Error("Votre compte est désactivé.");
+  }
+
+  currentProfile = profile;
+
+
+  /* CHARGER SES AFFECTATIONS */
+
+  const { data: memberships, error: membershipError } =
+    await supabaseClient
+      .from("memberships")
+      .select("id,user_id,branch_id,role,is_active")
+      .eq("user_id", currentUser.id)
+      .eq("is_active", true);
+
+  if (membershipError) throw membershipError;
+
+  currentMemberships = memberships || [];
+
+  if (currentMemberships.length === 0) {
+    throw new Error(
+      "Aucune pharmacie ne vous a été attribuée. Contactez le Super Admin."
+    );
+  }
+
+  currentRole = currentMemberships[0].role;
+
+  await loadBranches();
+}
+
+
+/* =====================================
+   CHARGER LES PHARMACIES
+===================================== */
+
+
+async function loadBranches() {
+  let query = supabaseClient
+    .from("branches")
+    .select("id,code,name,city,address,is_active")
+    .eq("is_active", true)
+    .order("name");
+
+  if (!isSuperAdmin()) {
+    const branchIds = currentMemberships.map(
+      membership => membership.branch_id
+    );
+
+    query = query.in("id", branchIds);
+  }
+
+  const { data, error } = await query;
+
+  if (error) throw error;
+
+  currentBranches = data || [];
+
+  if (!isSuperAdmin()) {
+    if (currentBranches.length === 0) {
+      throw new Error("Votre pharmacie n'est pas disponible.");
+    }
+
+    if (currentBranches.length !== 1) {
+      throw new Error(
+        "Votre compte doit être affecté à une seule pharmacie."
+      );
+    }
+
+    const membership = currentMemberships.find(
+      item => item.branch_id === currentBranches[0].id
+    );
+
+    if (!membership) {
+      throw new Error("Affectation introuvable.");
+    }
+
+    currentBranch = currentBranches[0];
+    currentRole = membership.role;
+  }
+}
+
+
+
+  
+
+
+/* =====================================
+   AFFICHER LES PHARMACIES
+===================================== */
+
+async function renderBranches() {
+  const content = el("pageContent");
+
+  if (!isSuperAdmin()) {
+    content.innerHTML = `
+      <div class="card">
+        <h3>Accès non autorisé</h3>
+        <p>Seul le Super Admin peut gérer les pharmacies.</p>
+      </div>
+    `;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>🏥 Gestion des pharmacies</h3>
+      <p>Sélectionnez une pharmacie pour consulter ses opérations.</p>
+    </div>
+
+    <div id="branchesList" class="grid">
+      Chargement des pharmacies...
+    </div>
+  `;
+
+  try {
+    await loadBranches();
+
+    const list = el("branchesList");
+
+    if (!currentBranches.length) {
+      list.innerHTML = `
+        <div class="card">
+          Aucune pharmacie trouvée.
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = currentBranches.map(branch => `
+      <div class="card">
+        <h3>${escapeHTML(branch.name)}</h3>
+
+        <p>${escapeHTML(branch.address || "")}</p>
+        <p>${escapeHTML(branch.city || "")}</p>
+
+        <button class="btn"
+          onclick="selectBranch('${branch.id}')">
+          Sélectionner cette pharmacie
+        </button>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message, "danger");
+  }
+}
+
+
+/* =====================================
+   SELECTIONNER UNE PHARMACIE
+===================================== */
+
+async function selectBranch(branchId) {
+  if (!isSuperAdmin()) {
+    showMessage("Action réservée au Super Admin.", "danger");
+    return;
+  }
+
+  const branch = currentBranches.find(
+    item => item.id === branchId
+  );
+
+  if (!branch) {
+    showMessage("Pharmacie introuvable.", "danger");
+    return;
+  }
+
+  currentBranch = branch;
+  currentRole = ROLES.SUPER_ADMIN;
+
+  medicinesCache = [];
+  stockCache = [];
+  saleCart = [];
+
+  showPage("branchOverview");
+}
+
+
+/* =====================================
+   RETOUR A LA LISTE DES PHARMACIES
+===================================== */
+
+function backToBranches() {
+  currentBranch = null;
+
+  medicinesCache = [];
+  stockCache = [];
+  saleCart = [];
+
+  showPage("branches");
+}
+
+
+/* =====================================
+   VERIFIER L'ACCES A UNE PHARMACIE
+===================================== */
+
+function canAccessCurrentBranch() {
+  if (!currentBranch) return false;
+
+  if (isSuperAdmin()) return true;
+
+  return currentMemberships.some(
+    membership =>
+      membership.branch_id === currentBranch.id &&
+      membership.is_active === true
+  );
+}
+
+
+/* =====================================
+   CHANGER DE PHARMACIE
+===================================== */
+
+async function changeBranch(branchId) {
+  if (!isSuperAdmin()) {
+    showMessage(
+      "Vous ne pouvez pas changer de pharmacie.",
+      "danger"
+    );
+    return;
+  }
+
+  await selectBranch(branchId);
+}
+
+
+/* =====================================
+   VERIFIER LA SESSION AU DEMARRAGE
+===================================== */
+
+async function checkExistingSession() {
+  try {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) return;
+
+    currentUser = data.session.user;
+
+    await loadUserData();
+
+    el("loginScreen").classList.add("hidden");
+    el("appScreen").classList.remove("hidden");
+
+    el("loggedUser").textContent =
+      currentProfile?.full_name ||
+      currentUser.email;
+
+    showPage("dashboard");
+
+  } catch (error) {
+    console.error("Session:", error);
+
+    clearUserData();
+
+    await supabaseClient.auth.signOut();
+
+    el("appScreen").classList.add("hidden");
+    el("loginScreen").classList.remove("hidden");
+
+    el("loginMessage").textContent =
+      error.message || "Veuillez vous reconnecter.";
+  }
+}
+
+
+/* =====================================
+   SURVEILLER LA SESSION SUPABASE
+===================================== */
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    clearUserData();
+
+    el("appScreen").classList.add("hidden");
+    el("loginScreen").classList.remove("hidden");
+  }
+});
+
+
+/* =====================================
+   LANCER L'APPLICATION
+===================================== */
+
+checkExistingSession();
+
+/*
+  FIN PARTIE 2/4
+*/
+
+/* =====================================
+   PARTIE 3/4
+   GESTION DES EMPLOYES
+===================================== */
+
+
+/* =====================================
+   VERIFICATION ADMIN
+===================================== */
+
+function requireAdmin() {
+  if (!isSuperAdmin()) {
+    showMessage(
+      "Accès refusé. Réservé au Super Admin.",
+      "danger"
+    );
+    return false;
+  }
+
+  return true;
+}
+
+
+/* =====================================
+   AFFICHER LA PAGE EMPLOYES
+===================================== */
+
+async function renderEmployees() {
+
+  if (!requireAdmin()) return;
+
+  const content = el("pageContent");
+  if (!content) return;
+
+  content.innerHTML = `
+    <div class="card">
+
+      <h2>👥 Gestion des employés</h2>
+
+      <p>
+        Gérez les employés des pharmacies
+        Ramba - Ville et Kamenge.
+      </p>
+
+      <button class="btn"
+        onclick="showEmployeeInvitationForm()">
+        ➕ Créer un compte employé
+      </button>
+
+    </div>
+
+    <div id="employeeInvitationArea"></div>
+
+    <div class="card">
+
+      <h3>⏳ Employés en attente de validation</h3>
+
+      <div id="pendingEmployees">
+        Chargement...
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <h3>✅ Employés actifs</h3>
+
+      <div id="employeesList">
+        Chargement des employés...
+      </div>
+
+    </div>
+  `;
+
+  await loadEmployees();
+}
+
+
+
+
+
+
+
+
+/* =====================================
+   CHARGER LA LISTE DES EMPLOYES
+===================================== */
+
+
+/* =====================================
+   CHARGER LES EMPLOYES
+   SUPER ADMIN
+===================================== */
+
+async function loadEmployees() {
+
+  if (!requireAdmin()) return;
+
+  const activeList = el("employeesList");
+  const pendingList = el("pendingEmployees");
+
+  if (!activeList) return;
+
+  activeList.innerHTML = "Chargement...";
+  if (pendingList) pendingList.innerHTML = "Chargement...";
+
+  try {
+
+    // 1. Charger les profils
+    const { data: profiles, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select(`
+          id,
+          full_name,
+          email,
+          phone,
+          system_role,
+          is_active
+        `)
+        .order("full_name");
+
+    if (profileError) throw profileError;
+
+    // 2. Charger les affectations
+    const { data: memberships, error: membershipError } =
+      await supabaseClient
+        .from("memberships")
+        .select(`
+          id,
+          user_id,
+          branch_id,
+          role,
+          is_active
+        `);
+
+    if (membershipError) throw membershipError;
+
+    // 3. Charger les pharmacies
+    const { data: branches, error: branchError } =
+      await supabaseClient
+        .from("branches")
+        .select("id,name,is_active");
+
+    if (branchError) throw branchError;
+
+    // 4. Exclure le Super Admin
+    const employees = (profiles || []).filter(
+      p => p.email?.toLowerCase() !==
+        "superadmin@gmail.com"
+    );
+
+    // 5. Identifier les employés actifs
+    const activeEmployees = employees.filter(employee => {
+
+      const assignments = (memberships || []).filter(
+        m => m.user_id === employee.id && m.is_active
+      );
+
+      return employee.is_active && assignments.length > 0;
+
+    });
+
+    // 6. Identifier les employés en attente
+    const pendingEmployees = employees.filter(employee => {
+
+      const assignments = (memberships || []).filter(
+        m => m.user_id === employee.id && m.is_active
+      );
+
+      return !employee.is_active || assignments.length === 0;
+
+    });
+
+    // 7. Afficher les employés actifs
+    activeList.innerHTML = activeEmployees.length
+      ? activeEmployees.map(employee =>
+          employeeCard(employee, memberships, branches)
+        ).join("")
+      : `
+        <div class="alert alert-info">
+          Aucun employé actif.
+        </div>
+      `;
+
+    // 8. Afficher les employés en attente
+    if (pendingList) {
+
+      pendingList.innerHTML = pendingEmployees.length
+        ? pendingEmployees.map(employee =>
+            employeeCard(employee, memberships, branches)
+          ).join("")
+        : `
+          <div class="alert alert-success">
+            Aucun employé en attente.
+          </div>
+        `;
+    }
+
+  } catch (error) {
+
+    console.error("Erreur loadEmployees:", error);
+
+    activeList.innerHTML = `
+      <div class="alert alert-danger">
+        Erreur : ${escapeHTML(error.message)}
+      </div>
+    `;
+
+    if (pendingList) {
+      pendingList.innerHTML = `
+        <div class="alert alert-danger">
+          ${escapeHTML(error.message)}
+        </div>
+      `;
+    }
+  }
+}
+
+
+/* =====================================
+   CARTE EMPLOYE
+===================================== */
+
+function employeeCard(employee, memberships, branches) {
+
+  const assignments = (memberships || []).filter(
+    m => m.user_id === employee.id
+  );
+
+  const activeAssignments = assignments.filter(
+    m => m.is_active
+  );
+
+  const status = employee.is_active &&
+    activeAssignments.length > 0;
+
+  return `
+    <div class="card">
+
+      <h3>${escapeHTML(employee.full_name || "Sans nom")}</h3>
+
+      <p>
+        Email : ${escapeHTML(employee.email || "")}
+      </p>
+
+      <p>
+        Téléphone :
+        ${escapeHTML(employee.phone || "Non renseigné")}
+      </p>
+
+      <p>
+        Statut :
+        ${status
+          ? '<span style="color:green">Actif</span>'
+          : '<span style="color:orange">En attente / Suspendu</span>'}
+      </p>
+
+      <h4>Pharmacies et rôles</h4>
+
+      ${
+        assignments.length
+          ? assignments.map(m => {
+
+              const branch = (branches || []).find(
+                b => b.id === m.branch_id
+              );
+
+              return `
+                <p>
+                  🏥 ${escapeHTML(branch?.name || "Inconnue")}
+                  <br>
+                  👤 ${escapeHTML(m.role)}
+                  <br>
+                  ${m.is_active
+                    ? '<span style="color:green">Accès actif</span>'
+                    : '<span style="color:red">Accès suspendu</span>'}
+                </p>
+              `;
+
+            }).join("")
+          : '<p>Aucune pharmacie attribuée.</p>'
+      }
+
+      <button class="btn btn-secondary"
+        onclick="editEmployee('${employee.id}')">
+        Modifier le profil
+      </button>
+
+      <button class="btn"
+        onclick="manageEmployeeAssignment('${employee.id}')">
+        Modifier pharmacie / rôle
+      </button>
+
+      <button class="btn btn-warning"
+        onclick="toggleEmployeeAccess('${employee.id}')">
+        Suspendre / réactiver
+      </button>
+
+      <button class="btn btn-danger"
+        onclick="removeEmployeeAssignment('${employee.id}')">
+        Retirer de la pharmacie
+      </button>
+
+    </div>
+  `;
+}
+
+
+
+
+ 
+
+
+/* =====================================
+   FORMULAIRE INVITATION
+===================================== */
+
+
+async function showEmployeeInvitationForm() {
+
+  if (!requireAdmin()) return;
+
+  const area = el("employeeInvitationArea");
+  if (!area) return;
+
+  area.innerHTML = `
+    <div class="card">Chargement des pharmacies...</div>
+  `;
+
+  try {
+
+    await loadBranches();
+
+    const branches = (currentBranches || [])
+      .filter(branch => branch.is_active !== false);
+
+    if (!branches.length) {
+      area.innerHTML = `
+        <div class="alert alert-warning">
+          Aucune pharmacie disponible.
+        </div>
+      `;
+      return;
+    }
+
+    area.innerHTML = `
+      <div class="card">
+
+        <h3>👤 Créer un compte employé</h3>
+
+        <p>
+          Créez directement le compte Gmail et le mot de passe
+          de votre employé.
+        </p>
+
+        <div class="form-group">
+          <label>Nom complet *</label>
+          <input id="inviteFullName" type="text"
+            placeholder="Nom complet" required>
+        </div>
+
+        <div class="form-group">
+          <label>Adresse Gmail *</label>
+          <input id="inviteEmail" type="email"
+            placeholder="employe@gmail.com" required>
+        </div>
+
+        <div class="form-group">
+          <label>Téléphone *</label>
+          <input id="invitePhone" type="tel"
+            placeholder="+257..." required>
+        </div>
+
+        <div class="form-group">
+          <label>Mot de passe *</label>
+          <input id="invitePassword" type="password"
+            minlength="8" placeholder="Minimum 8 caractères"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Confirmer le mot de passe *</label>
+          <input id="invitePasswordConfirm" type="password"
+            minlength="8" placeholder="Confirmer le mot de passe"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Pharmacie d'affectation *</label>
+          <select id="inviteBranch" required>
+            <option value="">Choisir une pharmacie</option>
+
+            ${branches.map(branch => `
+              <option value="${branch.id}">
+                ${escapeHTML(branch.name)}
+              </option>
+            `).join("")}
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Rôle *</label>
+          <select id="inviteRole" required>
+            <option value="DIRECTOR">Directeur</option>
+            <option value="BRANCH_MANAGER">Gestionnaire</option>
+            <option value="PHARMACIST">Pharmacien</option>
+            <option value="STOREKEEPER">Magasinier</option>
+            <option value="CASHIER">Caissier</option>
+            <option value="ACCOUNTANT">Comptable</option>
+          </select>
+        </div>
+
+        <button class="btn" id="sendEmployeeInvitation"
+          onclick="inviteEmployee()">
+          ➕ Créer le compte employé
+        </button>
+
+        <button class="btn btn-light"
+          onclick="showEmployeeInvitationForm()">
+          Actualiser
+        </button>
+
+        <p id="invitationMessage"></p>
+
+      </div>
+    `;
+
+  } catch (error) {
+
+    console.error(error);
+
+    area.innerHTML = `
+      <div class="alert alert-danger">
+        Erreur : ${escapeHTML(error.message)}
+      </div>
+    `;
+  }
+}
+
+
+/* =====================================
+   CREATION DIRECTE DU COMPTE EMPLOYE
+===================================== */
+
+async function inviteEmployee() {
+
+  if (!requireAdmin()) return;
+
+  const message = el("invitationMessage");
+  const button = el("sendEmployeeInvitation");
+
+  if (!message || !button) return;
+
+  const fullName = el("inviteFullName")?.value.trim();
+  const email = el("inviteEmail")?.value.trim().toLowerCase();
+  const phone = el("invitePhone")?.value.trim();
+  const password = el("invitePassword")?.value;
+  const passwordConfirm = el("invitePasswordConfirm")?.value;
+  const branchId = el("inviteBranch")?.value;
+  const role = el("inviteRole")?.value;
+
+  if (!fullName || !email || !phone ||
+      !password || !passwordConfirm || !branchId || !role) {
+
+    message.innerHTML = `
+      <span class="text-danger">
+        Veuillez remplir tous les champs.
+      </span>
+    `;
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    message.textContent = "Adresse email invalide.";
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent =
+      "Le mot de passe doit contenir au moins 8 caractères.";
+    return;
+  }
+
+  if (password !== passwordConfirm) {
+    message.textContent =
+      "Les deux mots de passe ne correspondent pas.";
+    return;
+  }
+
+  const allowedRoles = [
+    "DIRECTOR",
+    "BRANCH_MANAGER",
+    "PHARMACIST",
+    "STOREKEEPER",
+    "CASHIER",
+    "ACCOUNTANT"
+  ];
+
+  if (!allowedRoles.includes(role)) {
+    message.textContent = "Rôle invalide.";
+    return;
+  }
+
+  const selectedBranch = (currentBranches || [])
+    .find(branch => branch.id === branchId &&
+                    branch.is_active !== false);
+
+  if (!selectedBranch) {
+    message.textContent = "Pharmacie invalide ou inactive.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Création du compte...";
+
+  message.innerHTML = `
+    <span>Création en cours, veuillez patienter...</span>
+  `;
+
+  let createdUserId = null;
+
+  try {
+
+    /* 1. CREER LE COMPTE SUPABASE AUTH */
+
+    const { data: authData, error: authError } =
+      await employeeAuthClient.auth.signUp({
+
+        email: email,
+
+        password: password,
+
+        options: {
+          data: {
+            full_name: fullName,
+            phone: phone
+          }
+        }
+
+      });
+
+    if (authError) throw authError;
+
+    if (!authData.user) {
+      throw new Error("Supabase n'a pas créé le compte.");
+    }
+
+    createdUserId = authData.user.id;
+
+    /* 2. CREER LE PROFIL */
+
+    const { error: profileError } = await supabaseClient
+      .from("profiles")
+      .upsert({
+
+        id: createdUserId,
+        full_name: fullName,
+        email: email,
+        phone: phone,
+        system_role: "USER",
+        is_active: true
+
+      }, {
+        onConflict: "id"
+      });
+
+    if (profileError) throw profileError;
+
+    /* 3. AFFECTER A LA PHARMACIE */
+
+    const { error: membershipError } = await supabaseClient
+      .from("memberships")
+      .insert({
+
+        user_id: createdUserId,
+        branch_id: branchId,
+        role: role,
+        is_active: true
+
+      });
+
+    if (membershipError) throw membershipError;
+
+    /* 4. SUCCES */
+
+    const emailConfirmationRequired =
+      !authData.session;
+
+    message.innerHTML = `
+      <div class="alert alert-success">
+
+        <h3>✅ Compte créé avec succès !</h3>
+
+        <p><strong>Nom :</strong>
+          ${escapeHTML(fullName)}</p>
+
+        <p><strong>Email :</strong>
+          ${escapeHTML(email)}</p>
+
+        <p><strong>Pharmacie :</strong>
+          ${escapeHTML(selectedBranch.name)}</p>
+
+        <p><strong>Rôle :</strong>
+          ${escapeHTML(role)}</p>
+
+        ${
+          emailConfirmationRequired
+          ? `
+            <p class="text-warning">
+              ⚠️ Une confirmation email est nécessaire
+              avant la première connexion.
+            </p>
+          `
+          : `
+            <p>
+              L'employé peut maintenant se connecter
+              avec son Gmail et son mot de passe.
+            </p>
+          `
+        }
+
+      </div>
+    `;
+
+    el("inviteFullName").value = "";
+    el("inviteEmail").value = "";
+    el("invitePhone").value = "";
+    el("invitePassword").value = "";
+    el("invitePasswordConfirm").value = "";
+    el("inviteBranch").value = "";
+
+  } catch (error) {
+
+    console.error("Erreur création employé:", error);
+
+    message.innerHTML = `
+      <div class="alert alert-danger">
+        <strong>Erreur :</strong>
+        ${escapeHTML(error.message)}
+        ${
+          createdUserId
+          ? `<p>Le compte Auth existe déjà. Vérifiez les profils
+              et affiliations avant de recommencer.</p>`
+          : ""
+        }
+      </div>
+    `;
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "➕ Créer le compte employé";
+
+  }
+}
+
+
+
+
+/* =====================================
+   ENVOYER L'INVITATION
+===================================== */
+
+
+async function inviteEmployee() {
+
+  if (!requireAdmin()) return;
+
+  const message = el("invitationMessage");
+  const fullName = el("inviteFullName")?.value.trim();
+  const email = el("inviteEmail")?.value.trim().toLowerCase();
+  const phone = el("invitePhone")?.value.trim();
+  const branchSelect = el("inviteBranch");
+  const role = el("inviteRole")?.value;
+
+  if (!message) return;
+
+  message.textContent = "";
+
+  // PAYS ET INDICATIFS
+  const countries = [
+    ["Burundi", "257", "BI"],
+    ["Uganda", "256", "UG"],
+    ["Rwanda", "250", "RW"],
+    ["Tanzania", "255", "TZ"],
+    ["Kenya", "254", "KE"],
+    ["RD Congo", "243", "CD"],
+    ["France", "33", "FR"],
+    ["Belgique", "32", "BE"],
+    ["États-Unis", "1", "US"],
+    ["Royaume-Uni", "44", "GB"],
+    ["Allemagne", "49", "DE"],
+    ["Suisse", "41", "CH"],
+    ["Afrique du Sud", "27", "ZA"],
+    ["Éthiopie", "251", "ET"],
+    ["Nigeria", "234", "NG"],
+    ["Sénégal", "221", "SN"],
+    ["Cameroun", "237", "CM"],
+    ["Côte d'Ivoire", "225", "CI"],
+    ["Maroc", "212", "MA"],
+    ["Égypte", "20", "EG"],
+    ["Australie", "61", "AU"],
+    ["Chine", "86", "CN"],
+    ["Japon", "81", "JP"],
+    ["Émirats arabes unis", "971", "AE"],
+    ["Arabie saoudite", "966", "SA"]
+  ];
+
+  // VALIDATION
+  if (!fullName || !email || !phone ||
+      !branchSelect?.value || !role) {
+
+    message.textContent =
+      "Veuillez remplir tous les champs obligatoires.";
+
+    return;
+  }
+
+  if (email === "superadmin@gmail.com") {
+    message.textContent =
+      "Cette adresse est réservée au Super Admin.";
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    message.textContent = "Adresse email invalide.";
+    return;
+  }
+
+  // SELECTEUR DU PAYS
+  let countrySelect = el("inviteCountryCode");
+
+  if (!countrySelect) {
+
+    countrySelect = document.createElement("select");
+    countrySelect.id = "inviteCountryCode";
+    countrySelect.required = true;
+
+    countries.forEach(([name, code, iso]) => {
+
+      const option = document.createElement("option");
+
+      option.value = "+" + code;
+      option.textContent = name + " (+" + code + ")";
+
+      if (iso === "BI") option.selected = true;
+
+      countrySelect.appendChild(option);
+    });
+
+    const phoneInput = el("invitePhone");
+
+    if (!phoneInput?.parentNode) {
+      message.textContent =
+        "Champ téléphone introuvable.";
+      return;
+    }
+
+    const label = document.createElement("label");
+    label.textContent = "Pays / Indicatif téléphonique";
+
+    phoneInput.parentNode.insertBefore(label, phoneInput);
+    phoneInput.parentNode.insertBefore(countrySelect, phoneInput);
+  }
+
+  const selectedCode =
+    countrySelect.value.replace(/\D/g, "");
+
+  if (!countries.some(c => c[1] === selectedCode)) {
+    message.textContent = "Indicatif invalide.";
+    return;
+  }
+
+  // NORMALISATION DU NUMERO
+  let localPhone = phone.replace(/\D/g, "");
+
+  if (localPhone.startsWith("00")) {
+    localPhone = localPhone.substring(2);
+  }
+
+  if (localPhone.startsWith(selectedCode)) {
+    localPhone = localPhone.substring(selectedCode.length);
+  } else if (localPhone.startsWith("0")) {
+    localPhone = localPhone.substring(1);
+  }
+
+  if (
+    localPhone.length < 6 ||
+    localPhone.length > 12
+  ) {
+    message.textContent =
+      "Numéro invalide. Vérifiez le pays et le numéro.";
+    return;
+  }
+
+  const whatsappPhone = selectedCode + localPhone;
+  const formattedPhone = "+" + whatsappPhone;
+
+  // PHARMACIE ET ROLE
+  const branchName =
+    branchSelect.options[branchSelect.selectedIndex]?.text ||
+    "Pharmacie Ramba";
+
+  const roleNames = {
+    SUPER_ADMIN: "Super Administrateur",
+    DG: "Directeur Général",
+    DIRECTOR: "Directeur",
+    BRANCH_MANAGER: "Gestionnaire",
+    PHARMACIST: "Pharmacien",
+    STOREKEEPER: "Magasinier",
+    CASHIER: "Caissier",
+    ACCOUNTANT: "Comptable"
+  };
+
+  const roleName = roleNames[role] || role;
+
+  // LIEN OFFICIEL DE L'APPLICATION
+  const appURL =
+    "https://jeanclaude-tech.github.io/ApplicationproffesionnelledelaPharmacieRamba-tech/";
+
+  // PREPARER WHATSAPP POUR EVITER LE BLOCAGE POPUP
+  const whatsappWindow =
+    window.open("about:blank", "_blank");
+
+  message.textContent =
+    "Création du compte et de l'invitation en cours...";
+
+  try {
+
+    // APPEL EDGE FUNCTION
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "super-action",
+        {
+          body: {
+            action: "invite_employee",
+            full_name: fullName,
+            email: email,
+            phone: formattedPhone,
+            branch_id: branchSelect.value,
+            role: role,
+            redirect_to: appURL
+          }
+        }
+      );
+
+    if (error) throw error;
+
+    if (!data || data.error) {
+      throw new Error(
+        data?.error || "Impossible de créer l'invitation."
+      );
+    }
+
+    // RECUPERATION DU LIEN SECURISE
+    const invitationLink = data.invitation_url;
+
+    if (
+      !invitationLink ||
+      !/^https:\/\//i.test(invitationLink)
+    ) {
+      throw new Error(
+        "Le lien sécurisé d'invitation est absent. Vérifiez super-action."
+      );
+    }
+
+    // MESSAGE WHATSAPP
+    const whatsappMessage =
+      `Bonjour ${fullName},\n\n` +
+      `Bienvenue chez GESTION PHARMACIE RAMBA !\n\n` +
+      `Votre invitation a été créée.\n\n` +
+      `INFORMATIONS DU COMPTE\n` +
+      `Nom : ${fullName}\n` +
+      `Email : ${email}\n` +
+      `Téléphone : ${formattedPhone}\n` +
+      `Fonction : ${roleName}\n` +
+      `Pharmacie : ${branchName}\n\n` +
+      `ACTIVATION DE VOTRE COMPTE\n` +
+      `Cliquez sur le lien sécurisé ci-dessous pour activer votre compte et définir votre mot de passe :\n\n` +
+      `${invitationLink}\n\n` +
+      `APPLICATION PHARMACIE RAMBA :\n` +
+      `${appURL}\n\n` +
+      `Après activation, connectez-vous avec votre email et votre nouveau mot de passe.\n\n` +
+      `Bienvenue dans notre équipe !\n\n` +
+      `DIRECTION GENERALE\n` +
+      `GESTION PHARMACIE RAMBA\n` +
+      `Votre santé, notre priorité.`;
+
+    // OUVRIR WHATSAPP
+    const whatsappURL =
+      "https://wa.me/" +
+      whatsappPhone +
+      "?text=" +
+      encodeURIComponent(whatsappMessage);
+
+    if (whatsappWindow && !whatsappWindow.closed) {
+
+      whatsappWindow.location.href = whatsappURL;
+
+    } else {
+
+      window.location.href = whatsappURL;
+    }
+
+    message.textContent =
+      "Invitation créée. Vérifiez WhatsApp et appuyez sur ENVOYER.";
+
+    showMessage(
+      "Invitation créée pour " + fullName,
+      "success"
+    );
+
+    // RECHARGER LA LISTE UNE SEULE FOIS
+    await loadEmployees();
+
+  } catch (error) {
+
+    if (whatsappWindow && !whatsappWindow.closed) {
+      whatsappWindow.close();
+    }
+
+    console.error("Erreur invitation:", error);
+
+    message.textContent =
+      "Erreur invitation : " +
+      (error.message || "Erreur inconnue");
+
+    showMessage(
+      message.textContent,
+      "danger"
+    );
+  }
+}
+
+
+
+/* =====================================
+   MODIFIER LE PROFIL EMPLOYE
+===================================== */
+
+async function editEmployee(employeeId) {
+
+  if (!requireAdmin()) return;
+
+  try {
+
+    const { data: employee, error } =
+      await supabaseClient
+        .from("profiles")
+        .select("id,full_name,email,phone,is_active")
+        .eq("id", employeeId)
+        .single();
+
+    if (error) throw error;
+
+    const fullName = prompt(
+      "Nom complet :",
+      employee.full_name || ""
+    );
+
+    if (fullName === null) return;
+
+    const phone = prompt(
+      "Téléphone :",
+      employee.phone || ""
+    );
+
+    if (phone === null) return;
+
+    if (!fullName.trim()) {
+      showMessage("Le nom est obligatoire.", "danger");
+      return;
+    }
+
+    const { error: updateError } =
+      await supabaseClient
+        .from("profiles")
+        .update({
+          full_name: fullName.trim(),
+          phone: phone.trim()
+        })
+        .eq("id", employeeId);
+
+    if (updateError) throw updateError;
+
+    showMessage("Profil modifié avec succès.");
+
+    await loadEmployees();
+
+  } catch (error) {
+
+    console.error(error);
+
+    showMessage(
+      "Erreur modification : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+/* =====================================
+   MODIFIER PHARMACIE ET ROLE
+===================================== */
+
+
+
+/* =====================================
+   MODIFIER PHARMACIE ET ROLE EMPLOYE
+===================================== */
+
+async function manageEmployeeAssignment(employeeId) {
+
+  if (!requireAdmin()) return;
+
+  const select = el("employeeMembership_" + employeeId);
+  const membershipId = select?.value;
+
+  if (!membershipId) {
+    showMessage(
+      "Sélectionnez d'abord une affectation.",
+      "warning"
+    );
+    return;
+  }
+
+  try {
+
+    // RECUPERER AFFECTATION
+    const { data: membership, error } =
+      await supabaseClient
+        .from("memberships")
+        .select("id,user_id,branch_id,role,is_active")
+        .eq("id", membershipId)
+        .single();
+
+    if (error) throw error;
+
+    if (!membership) {
+      throw new Error("Affectation introuvable.");
+    }
+
+    // VERIFIER LES PHARMACIES
+    if (!currentBranches || currentBranches.length === 0) {
+      throw new Error("Aucune pharmacie disponible.");
+    }
+
+    const branchOptions = currentBranches.map(
+      branch => branch.name + " : " + branch.id
+    ).join("\n");
+
+    const branchId = prompt(
+      "Choisissez l'identifiant de la pharmacie :\n\n" +
+      branchOptions,
+      membership.branch_id
+    );
+
+    if (branchId === null) return;
+
+    const cleanBranchId = branchId.trim();
+
+    // ROLES AUTORISES
+    const roles = [
+      "DIRECTOR",
+      "BRANCH_MANAGER",
+      "PHARMACIST",
+      "STOREKEEPER",
+      "CASHIER",
+      "ACCOUNTANT"
+    ];
+
+    const role = prompt(
+      "Rôles disponibles :\n\n" +
+      roles.join("\n"),
+      membership.role
+    );
+
+    if (role === null) return;
+
+    const cleanRole = role.trim().toUpperCase();
+
+    // VALIDATION
+    if (!currentBranches.some(
+      branch => branch.id === cleanBranchId
+    )) {
+      showMessage("Pharmacie invalide.", "danger");
+      return;
+    }
+
+    if (!roles.includes(cleanRole)) {
+      showMessage("Rôle invalide.", "danger");
+      return;
+    }
+
+    // CONFIRMATION
+    const confirmed = confirm(
+      "Confirmer la modification ?\n\n" +
+      "Nouvelle pharmacie : " +
+      currentBranches.find(
+        branch => branch.id === cleanBranchId
+      ).name +
+      "\nNouveau rôle : " + cleanRole
+    );
+
+    if (!confirmed) return;
+
+    // MODIFICATION
+    const { error: updateError } =
+      await supabaseClient
+        .from("memberships")
+        .update({
+          branch_id: cleanBranchId,
+          role: cleanRole
+        })
+        .eq("id", membershipId);
+
+    if (updateError) throw updateError;
+
+    showMessage("Affectation modifiée avec succès.");
+
+    await loadEmployees();
+
+  } catch (error) {
+
+    console.error(
+      "Erreur modification affectation :",
+      error
+    );
+
+    showMessage(
+      "Erreur : " + error.message,
+      "danger"
+    );
+  }
+}
+
+  
+
+
+/* =====================================
+   SUSPENDRE / REACTIVER UN EMPLOYE
+===================================== */
+
+/* =====================================
+   SUSPENDRE / REACTIVER UN EMPLOYE
+===================================== */
+
+async function toggleEmployeeAccess(employeeId) {
+
+  if (!requireAdmin()) return;
+
+  const select = el("employeeMembership_" + employeeId);
+  const membershipId = select?.value;
+
+  if (!membershipId) {
+    showMessage(
+      "Sélectionnez une affectation.",
+      "warning"
+    );
+    return;
+  }
+
+  try {
+
+    // RECUPERER AFFECTATION
+    const { data: membership, error } =
+      await supabaseClient
+        .from("memberships")
+        .select("id,user_id,role,is_active")
+        .eq("id", membershipId)
+        .eq("user_id", employeeId)
+        .single();
+
+    if (error) throw error;
+
+    if (!membership) {
+      throw new Error("Employé introuvable.");
+    }
+
+    // PROTEGER SUPER ADMIN
+    if (membership.role === "SUPER_ADMIN") {
+      showMessage(
+        "Le compte Super Admin ne peut pas être suspendu.",
+        "danger"
+      );
+      return;
+    }
+
+    const newStatus = !membership.is_active;
+
+    const confirmed = confirm(
+      newStatus
+        ? "Voulez-vous réactiver cet accès ?"
+        : "Voulez-vous suspendre cet accès ?"
+    );
+
+    if (!confirmed) return;
+
+    // MODIFIER LE STATUT
+    const { error: updateError } =
+      await supabaseClient
+        .from("memberships")
+        .update({
+          is_active: newStatus
+        })
+        .eq("id", membershipId)
+        .eq("user_id", employeeId);
+
+    if (updateError) throw updateError;
+
+    showMessage(
+      newStatus
+        ? "Accès réactivé avec succès."
+        : "Accès suspendu avec succès."
+    );
+
+    await loadEmployees();
+
+  } catch (error) {
+
+    console.error(
+      "Erreur accès employé :",
+      error
+    );
+
+    showMessage(
+      "Erreur : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+
+
+/* =====================================
+   RETIRER UN EMPLOYE D'UNE PHARMACIE
+===================================== */
+
+/* =====================================
+   RETIRER UN EMPLOYE D'UNE PHARMACIE
+===================================== */
+
+async function removeEmployeeAssignment(employeeId) {
+
+  if (!requireAdmin()) return;
+
+  const select = el("employeeMembership_" + employeeId);
+  const membershipId = select?.value;
+
+  if (!membershipId) {
+    showMessage(
+      "Sélectionnez une affectation.",
+      "warning"
+    );
+    return;
+  }
+
+  try {
+
+    // VERIFIER AFFECTATION
+    const { data: membership, error } =
+      await supabaseClient
+        .from("memberships")
+        .select("id,user_id,role,branch_id")
+        .eq("id", membershipId)
+        .eq("user_id", employeeId)
+        .single();
+
+    if (error) throw error;
+
+    if (!membership) {
+      throw new Error("Affectation introuvable.");
+    }
+
+    // PROTEGER SUPER ADMIN
+    if (membership.role === "SUPER_ADMIN") {
+      showMessage(
+        "Impossible de retirer le Super Admin.",
+        "danger"
+      );
+      return;
+    }
+
+    // CONFIRMATION
+    const confirmed = confirm(
+      "Voulez-vous retirer cet employé de cette pharmacie ?\n\n" +
+      "Le compte Auth ne sera PAS supprimé."
+    );
+
+    if (!confirmed) return;
+
+    // SUPPRIMER UNIQUEMENT L'AFFECTATION
+    const { error: deleteError } =
+      await supabaseClient
+        .from("memberships")
+        .delete()
+        .eq("id", membershipId)
+        .eq("user_id", employeeId);
+
+    if (deleteError) throw deleteError;
+
+    showMessage(
+      "Employé retiré de cette pharmacie."
+    );
+
+    await loadEmployees();
+
+  } catch (error) {
+
+    console.error(
+      "Erreur suppression affectation :",
+      error
+    );
+
+    showMessage(
+      "Erreur suppression : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+
+
+/* =====================================
+   FIN PARTIE 3/4
+===================================== */
+
+
+
+/* =====================================
+   PARTIE 4/4
+   DASHBOARD, STOCK, VENTES ET RAPPORTS
+===================================== */
+
+
+/* =====================================
+   VERIFICATION PHARMACIE
+===================================== */
+
+function requireBranch() {
+  if (!currentBranch || !canAccessCurrentBranch()) {
+    showMessage("Veuillez sélectionner une pharmacie.", "warning");
+    return false;
+  }
+  return true;
+}
+
+
+/* =====================================
+   TABLEAU GENERIQUE
+===================================== */
+
+function genericTableHTML(headers, rows) {
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>${headers.map(h => `<th>${escapeHTML(h)}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+          ${rows.length
+            ? rows.map(row => `
+                <tr>${row.map(cell => `<td>${cell ?? ""}</td>`).join("")}</tr>
+              `).join("")
+            : `<tr><td colspan="${headers.length}">Aucune donnée disponible</td></tr>`
+          }
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+
+/* =====================================
+   DASHBOARD
+===================================== */
+
+async function renderDashboard() {
+  const content = el("pageContent");
+
+  // Vérifier que la zone principale existe
+  if (!content) {
+    console.error(
+      "Erreur : élément HTML #pageContent introuvable."
+    );
+    return;
+  }
+
+  if (isSuperAdmin()) {
+    content.innerHTML = `
+      <div class="card">
+        <h3>Bienvenue, Super Administrateur</h3>
+        <p>Gestion globale des pharmacies Ramba.</p>
+        <button class="btn" onclick="showPage('branches')">
+          Voir les pharmacies
+        </button>
+      </div>
+
+      <div id="dashboardBranches" class="grid">
+        Chargement des pharmacies...
+      </div>
+    `;
+
+    try {
+      await loadBranches();
+
+      const branchesContainer = el("dashboardBranches");
+
+      if (!branchesContainer) {
+        console.error("dashboardBranches introuvable.");
+        return;
+      }
+
+      if (!currentBranches || currentBranches.length === 0) {
+        branchesContainer.innerHTML = `
+          <div class="card">
+            Aucune pharmacie enregistrée.
+          </div>
+        `;
+        return;
+      }
+
+      branchesContainer.innerHTML =
+        currentBranches.map(branch => `
+          <div class="card">
+            <h3>${escapeHTML(branch.name)}</h3>
+            <p>${escapeHTML(branch.address || "")}</p>
+
+            <button class="btn"
+              onclick="selectBranch('${branch.id}')">
+              Ouvrir cette pharmacie
+            </button>
+          </div>
+        `).join("");
+
+    } catch (error) {
+      console.error("Erreur chargement pharmacies :", error);
+
+      content.innerHTML += `
+        <div class="card" style="color:red">
+          Erreur : ${escapeHTML(error.message)}
+        </div>
+      `;
+    }
+
+    return;
+  }
+
+  if (!currentBranch) {
+    content.innerHTML = `
+      <div class="card">
+        <h3>
+          Bienvenue ${escapeHTML(currentProfile?.full_name || "")}
+        </h3>
+        <p>Choisissez votre pharmacie pour continuer.</p>
+      </div>
+    `;
+    return;
+  }
+
+  await renderBranchOverview();
+}
+
+
+
+
+  
+
+
+/* =====================================
+   APERCU DE LA PHARMACIE
+===================================== */
+
+async function renderBranchOverview(selectedDate = "") {
+  if (!requireBranch()) return;
+
+  const content = el("pageContent");
+
+  const date = selectedDate ||
+    new Date().toISOString().slice(0, 10);
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>🏥 ${escapeHTML(currentBranch.name)}</h3>
+      <p>${escapeHTML(currentBranch.address || "")}</p>
+      ${isSuperAdmin()
+        ? `<button class="btn btn-light" onclick="backToBranches()">Retour aux pharmacies</button>`
+        : ""}
+    </div>
+
+    <div class="card">
+      <label>Date du rapport</label>
+      <input id="overviewDate" type="date" value="${date}">
+      <button class="btn" onclick="renderBranchOverview(el('overviewDate').value)">
+        Actualiser
+      </button>
+    </div>
+
+    <div id="overviewStats" class="grid">Chargement...</div>
+
+    <div class="card">
+      <h3>Médicaments disponibles</h3>
+      <div id="overviewMedicines">Chargement...</div>
+    </div>
+  `;
+
+  try {
+    const start = date + "T00:00:00";
+    const end = date + "T23:59:59";
+
+    const { data: sales, error: salesError } =
+      await supabaseClient
+        .from("sales")
+        .select("*")
+        .eq("branch_id", currentBranch.id)
+        .gte("created_at", start)
+        .lte("created_at", end);
+
+    if (salesError) throw salesError;
+
+    const completed = (sales || []).filter(
+      sale => sale.status === "COMPLETED"
+    );
+
+    const revenue = completed.reduce(
+      (sum, sale) => sum + Number(sale.total_amount || 0), 0
+    );
+
+    const paid = completed.reduce(
+      (sum, sale) => sum + Number(sale.amount_paid || 0), 0
+    );
+
+    const { data: batches, error: batchError } =
+      await supabaseClient
+        .from("medicine_batches")
+        .select("*")
+        .eq("branch_id", currentBranch.id);
+
+    if (batchError) throw batchError;
+
+    const available = (batches || []).filter(
+      batch =>
+        batch.status === "ACTIVE" &&
+        Number(batch.quantity_available_units || 0) > 0
+    );
+
+    const totalUnits = available.reduce(
+      (sum, batch) =>
+        sum + Number(batch.quantity_available_units || 0), 0
+    );
+
+    el("overviewStats").innerHTML = `
+      <div class="stat-card">
+        Ventes du jour
+        <strong>${formatMoney(revenue)}</strong>
+      </div>
+      <div class="stat-card">
+        Montant encaissé
+        <strong>${formatMoney(paid)}</strong>
+      </div>
+      <div class="stat-card">
+        Lots actifs
+        <strong>${available.length}</strong>
+      </div>
+      <div class="stat-card">
+        Unités disponibles
+        <strong>${totalUnits}</strong>
+      </div>
+    `;
+
+    await loadMedicinesForOverview();
+
+  } catch (error) {
+    console.error(error);
+    showMessage("Erreur tableau de bord : " + error.message, "danger");
+  }
+}
+
+
+/* =====================================
+   MEDICAMENTS
+===================================== */
+
+async function loadMedicines() {
+  const { data, error } = await supabaseClient
+    .from("medicines")
+    .select("*")
+    .order("name");
+
+  if (error) throw error;
+
+  medicinesCache = data || [];
+  return medicinesCache;
+}
+
+
+async function loadMedicinesForOverview() {
+  const box = el("overviewMedicines");
+  if (!box) return;
+
+  try {
+    await loadMedicines();
+
+    const { data: batches, error } =
+      await supabaseClient
+        .from("medicine_batches")
+        .select("*")
+        .eq("branch_id", currentBranch.id);
+
+    if (error) throw error;
+
+    const rows = medicinesCache.map(medicine => {
+      const quantity = (batches || [])
+        .filter(batch =>
+          batch.medicine_id === medicine.id &&
+          batch.status === "ACTIVE"
+        )
+        .reduce((sum, batch) =>
+          sum + Number(batch.quantity_available_units || 0), 0
+        );
+
+      return [
+        escapeHTML(medicine.name || ""),
+        escapeHTML(medicine.code || ""),
+        quantity,
+        formatMoney(medicine.unit_sale_price || 0)
+      ];
+    });
+
+    box.innerHTML = genericTableHTML(
+      ["Médicament", "Code", "Stock unités", "Prix unitaire"],
+      rows
+    );
+
+  } catch (error) {
+    box.textContent = error.message;
+  }
+}
+
+
+async function renderMedicines() {
+  const content = el("pageContent");
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>💊 Catalogue des médicaments</h3>
+      ${canManageMedicines()
+        ? `<button class="btn" onclick="showMedicineForm()">
+             + Nouveau médicament
+           </button>`
+        : ""}
+    </div>
+
+    <div id="medicineList" class="card">
+      Chargement...
+    </div>
+  `;
+
+  try {
+    await loadMedicines();
+
+    el("medicineList").innerHTML = genericTableHTML(
+      [
+        "Nom",
+        "Code",
+        "Catégorie",
+        "Prix unité",
+        "Prix boîte",
+        "Unités / boîte"
+      ],
+      medicinesCache.map(medicine => [
+        escapeHTML(medicine.name || ""),
+        escapeHTML(medicine.code || ""),
+        escapeHTML(medicine.category || ""),
+        formatMoney(medicine.unit_sale_price || 0),
+        formatMoney(medicine.box_sale_price || 0),
+        Number(medicine.units_per_box || 0)
+      ])
+    );
+
+  } catch (error) {
+    showMessage(error.message, "danger");
+  }
+}
+
+
+
+function showMedicineForm() {
+  if (!canManageMedicines()) return;
+
+  const oldForm = document.getElementById("medicineForm");
+  if (oldForm) oldForm.remove();
+
+  el("pageContent").insertAdjacentHTML("beforeend", `
+    <div class="card" id="medicineForm">
+      <h3>💊 Ajouter un médicament</h3>
+
+      <div class="form-group">
+        <label>Nom du médicament *</label>
+        <input id="medName" required placeholder="Nom du médicament">
+      </div>
+
+      <div class="form-group">
+        <label>Code *</label>
+        <input id="medCode" required placeholder="Code médicament">
+      </div>
+
+      <div class="form-group">
+        <label>Catégorie</label>
+        <input id="medCategory">
+      </div>
+
+      <div class="form-group">
+        <label>Dosage</label>
+        <input id="medDosage" placeholder="Ex. 500 mg">
+      </div>
+
+      <div class="form-group">
+        <label>Forme pharmaceutique</label>
+        <input id="medForm" placeholder="Ex. Comprimé">
+      </div>
+
+      <div class="form-group">
+        <label>Unités par boîte *</label>
+        <input
+          id="medUnitsPerBox"
+          type="number"
+          min="1"
+          step="1"
+          required
+          placeholder="Ex. 10"
+        >
+        <small>Nombre d'unités dans une boîte.</small>
+      </div>
+
+      <hr>
+
+      <h4>💰 Prix de vente en BIF</h4>
+
+      <div class="form-group">
+        <label>Prix de vente par unité *</label>
+        <input
+          id="medPrice"
+          type="number"
+          min="1"
+          step="1"
+          required
+          placeholder="Ex. 1000"
+        >
+      </div>
+
+      <div class="form-group">
+        <label>Prix de vente par boîte *</label>
+        <input
+          id="medBoxPrice"
+          type="number"
+          min="1"
+          step="1"
+          required
+          placeholder="Ex. 10000"
+        >
+      </div>
+
+      <small>
+        Les deux prix sont obligatoires et indépendants.
+        Aucun prix ne sera calculé automatiquement.
+      </small>
+
+      <button class="btn" onclick="saveMedicine()">
+        Enregistrer
+      </button>
+
+      <button
+        class="btn btn-secondary"
+        onclick="document.getElementById('medicineForm')?.remove()"
+      >
+        Annuler
+      </button>
+    </div>
+  `);
+}
+
+
+
+
+
+
+async function saveMedicine() {
+  if (!canManageMedicines()) return;
+
+  const name = el("medName").value.trim();
+  const code = el("medCode").value.trim();
+
+  const unitsPerBox = Number(el("medUnitsPerBox").value);
+  const unitPrice = Number(el("medPrice").value);
+  const boxPrice = Number(el("medBoxPrice").value);
+
+  if (!name || !code) {
+    showMessage("Nom et code obligatoires.", "warning");
+    return;
+  }
+
+  if (!Number.isInteger(unitsPerBox) || unitsPerBox < 1) {
+    showMessage(
+      "Veuillez indiquer le nombre d'unités par boîte.",
+      "warning"
+    );
+    return;
+  }
+
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+    showMessage(
+      "Le prix de vente par unité doit être supérieur à zéro.",
+      "warning"
+    );
+    return;
+  }
+
+  if (!Number.isFinite(boxPrice) || boxPrice <= 0) {
+    showMessage(
+      "Le prix de vente par boîte doit être supérieur à zéro.",
+      "warning"
+    );
+    return;
+  }
+
+  const saveButton = document.querySelector(
+    "#medicineForm button[onclick='saveMedicine()']"
+  );
+
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "Enregistrement...";
+  }
+
+  try {
+    const { error } = await supabaseClient
+      .from("medicines")
+      .insert({
+        name,
+        code,
+        category: el("medCategory").value.trim(),
+        dosage: el("medDosage").value.trim(),
+        pharmaceutical_form: el("medForm").value.trim(),
+        units_per_box: unitsPerBox,
+        unit_sale_price: unitPrice,
+        box_sale_price: boxPrice
+      });
+
+    if (error) throw error;
+
+    showMessage(
+      "Médicament ajouté avec succès.",
+      "success"
+    );
+
+    document.getElementById("medicineForm")?.remove();
+
+    await renderMedicines();
+
+  } catch (error) {
+    console.error("Erreur saveMedicine:", error);
+
+    showMessage(
+      "Erreur : " + error.message,
+      "danger"
+    );
+
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "Enregistrer";
+    }
+  }
+}
+
+
+
+
+
+
+
+/* =====================================
+   STOCK
+===================================== */
+
+
+async function renderStock() {
+  if (!requireBranch()) return;
+
+  const content = el("pageContent");
+
+  if (!content) {
+    console.error("pageContent introuvable");
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>📦 Gestion du stock — ${escapeHTML(currentBranch.name)}</h3>
+      <button class="btn" onclick="showPage('reception')">
+        ➕ Réceptionner des médicaments
+      </button>
+    </div>
+
+    <div id="stockSummary" class="grid"></div>
+
+    <div id="stockList" class="card">
+      Chargement du stock...
+    </div>
+  `;
+
+  try {
+    await loadMedicines();
+
+    const { data: batches, error } = await supabaseClient
+      .from("medicine_batches")
+      .select("*")
+      .eq("branch_id", currentBranch.id)
+      .order("expiry_date", { ascending: true });
+
+    if (error) throw error;
+
+    stockCache = batches || [];
+
+    // Date locale
+    const now = new Date();
+
+    const today = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+
+    const todayString =
+      today.getFullYear() + "-" +
+      String(today.getMonth() + 1).padStart(2, "0") + "-" +
+      String(today.getDate()).padStart(2, "0");
+
+    // Calcul des quantités globales
+    let totalAvailable = 0;
+    let totalExpired = 0;
+    let totalExhausted = 0;
+    let totalExpiring = 0;
+
+    const batchGroups = {};
+
+    stockCache.forEach(batch => {
+      if (!batchGroups[batch.medicine_id]) {
+        batchGroups[batch.medicine_id] = {
+          available: 0,
+          expired: 0,
+          expiring: 0
+        };
+      }
+
+      const quantity = Math.max(
+        0,
+        Number(batch.quantity_available_units || 0)
+      );
+
+      if (
+        batch.expiry_date &&
+        batch.expiry_date < todayString
+      ) {
+        batchGroups[batch.medicine_id].expired += quantity;
+        totalExpired += quantity;
+      }
+
+      else if (
+        batch.expiry_date &&
+        batch.expiry_date >= todayString &&
+        quantity > 0
+      ) {
+        batchGroups[batch.medicine_id].available += quantity;
+        totalAvailable += quantity;
+
+        if (
+          batch.expiry_date <=
+          new Date(today.getTime() + 30 * 86400000)
+            .toISOString().slice(0, 10)
+        ) {
+          batchGroups[batch.medicine_id].expiring += quantity;
+          totalExpiring += quantity;
+        }
+      }
+    });
+
+    // Médicaments sans stock vendable
+    medicinesCache.forEach(medicine => {
+      const group = batchGroups[medicine.id];
+
+      if (!group || group.available <= 0) {
+        totalExhausted++;
+      }
+    });
+
+    // Cartes statistiques
+    el("stockSummary").innerHTML = `
+      <div class="card">
+        <h3>🟢 Stock disponible</h3>
+        <h2>${totalAvailable}</h2>
+        <small>Unités non expirées</small>
+      </div>
+
+      <div class="card">
+        <h3>🔴 Stock expiré</h3>
+        <h2>${totalExpired}</h2>
+        <small>Unités interdites à la vente</small>
+      </div>
+
+      <div class="card">
+        <h3>🟠 Expiration proche</h3>
+        <h2>${totalExpiring}</h2>
+        <small>Dans les 30 jours</small>
+      </div>
+
+      <div class="card">
+        <h3>⚫ Médicaments épuisés</h3>
+        <h2>${totalExhausted}</h2>
+        <small>Sans stock vendable</small>
+      </div>
+    `;
+
+    // Tableau des lots
+    const rows = [];
+
+    medicinesCache.forEach(medicine => {
+      const medicineBatches = stockCache.filter(
+        batch => batch.medicine_id === medicine.id
+      );
+
+      const group = batchGroups[medicine.id] || {
+        available: 0,
+        expired: 0,
+        expiring: 0
+      };
+
+      // Médicament sans réception
+      if (medicineBatches.length === 0) {
+        rows.push([
+          escapeHTML(medicine.name),
+          "-",
+          "-",
+          0,
+          group.available,
+          group.expired,
+          '<span class="badge badge-danger">ÉPUISÉ</span>'
+        ]);
+
+        return;
+      }
+
+      medicineBatches.forEach(batch => {
+        const quantity = Math.max(
+          0,
+          Number(batch.quantity_available_units || 0)
+        );
+
+        const expiry = batch.expiry_date || null;
+
+        let statusHTML = "";
+
+        let remainingDays = null;
+
+        if (expiry) {
+          const expiryDate = new Date(expiry + "T00:00:00");
+
+          remainingDays = Math.ceil(
+            (expiryDate - today) / 86400000
+          );
+        }
+
+        // Lot expiré : priorité absolue
+        if (expiry && expiry < todayString) {
+          statusHTML = `
+            <span class="badge badge-danger">
+              EXPIRÉ
+            </span>
+          `;
+
+          if (quantity <= 0) {
+            statusHTML += `
+              <br>
+              <span class="badge badge-danger">
+                ÉPUISÉ
+              </span>
+            `;
+          }
+        }
+
+        // Quantité zéro
+        else if (quantity <= 0) {
+          statusHTML = `
+            <span class="badge badge-danger">
+              ÉPUISÉ
+            </span>
+          `;
+        }
+
+        // Date d'expiration manquante
+        else if (!expiry) {
+          statusHTML = `
+            <span class="badge badge-warning">
+              DATE À VÉRIFIER
+            </span>
+          `;
+        }
+
+        // Expiration aujourd'hui
+        else if (remainingDays === 0) {
+          statusHTML = `
+            <span class="badge badge-danger">
+              EXPIRATION AUJOURD'HUI
+            </span>
+          `;
+        }
+
+        // Expiration prochaine
+        else if (remainingDays <= 30) {
+          statusHTML = `
+            <span class="badge badge-warning">
+              EXPIRANT BIENTÔT
+            </span>
+            <small>${remainingDays} jours restants</small>
+          `;
+        }
+
+        // Bon
+        else {
+          statusHTML = `
+            <span class="badge badge-success">
+              DISPONIBLE
+            </span>
+            <small>${remainingDays} jours restants</small>
+          `;
+        }
+
+        rows.push([
+          escapeHTML(medicine.name),
+          escapeHTML(batch.lot_number || "-"),
+          escapeHTML(expiry || "Non définie"),
+          quantity,
+          group.available,
+          group.expired,
+          statusHTML
+        ]);
+      });
+    });
+
+    const stockList = el("stockList");
+
+    if (!stockList) return;
+
+    if (rows.length === 0) {
+      stockList.innerHTML = `
+        <p>Aucun médicament enregistré.</p>
+      `;
+      return;
+    }
+
+    stockList.innerHTML = genericTableHTML(
+      [
+        "Médicament",
+        "Lot",
+        "Expiration",
+        "Quantité lot",
+        "Stock vendable médicament",
+        "Stock expiré médicament",
+        "Statut"
+      ],
+      rows
+    );
+
+  } catch (error) {
+    console.error("renderStock:", error);
+
+    const stockList = el("stockList");
+
+    if (stockList) {
+      stockList.innerHTML = `
+        <div class="card">
+          <h3>Erreur de chargement du stock</h3>
+          <p>${escapeHTML(error.message)}</p>
+        </div>
+      `;
+    }
+  }
+}
+
+
+
+
+  
+
+
+/* =====================================
+   RECEPTION STOCK
+===================================== */
+
+async function renderReception() {
+  if (!requireBranch()) return;
+
+  if (!canReceiveStock()) {
+    showMessage("Vous n'avez pas le droit de réceptionner le stock.", "danger");
+    return;
+  }
+
+  await loadMedicines();
+
+  el("pageContent").innerHTML = `
+    <div class="card">
+      <h3>➕ Réception de stock</h3>
+
+      <div class="form-group">
+        <label>Médicament</label>
+        <select id="receiptMedicine">
+          <option value="">Choisir</option>
+          ${medicinesCache.map(m => `
+            <option value="${m.id}">${escapeHTML(m.name)}</option>
+          `).join("")}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Numéro de lot</label>
+        <input id="receiptLot">
+      </div>
+
+      <div class="form-group">
+        <label>Date de fabrication</label>
+        <input id="receiptManufacture" type="date">
+      </div>
+
+      <div class="form-group">
+        <label>Date d'expiration</label>
+        <input id="receiptExpiry" type="date">
+      </div>
+
+      <div class="form-group">
+        <label>Nombre de boîtes reçues</label>
+        <input id="receiptBoxes" type="number" min="1">
+      </div>
+
+      <div class="form-group">
+        <label>Unités par boîte</label>
+        <input id="receiptUnits" type="number" min="1">
+      </div>
+
+      <div class="form-group">
+        <label>Prix d'achat par boîte (BIF)</label>
+        <input id="receiptPurchase" type="number" min="0">
+      </div>
+
+      <div class="form-group">
+        <label>Prix de vente par unité (BIF)</label>
+        <input id="receiptSelling" type="number" min="0">
+      </div>
+
+      <button class="btn" onclick="saveReception()">
+        Enregistrer la réception
+      </button>
+    </div>
+  `;
+}
+
+
+async function saveReception() {
+  if (!requireBranch() || !canReceiveStock()) return;
+
+  const medicineId = el("receiptMedicine").value;
+  const boxes = Number(el("receiptBoxes").value);
+  const unitsPerBox = Number(el("receiptUnits").value);
+  const expiry = el("receiptExpiry").value;
+
+  if (!medicineId || !boxes || !unitsPerBox || !expiry) {
+    showMessage("Veuillez compléter les champs obligatoires.", "warning");
+    return;
+  }
+
+  if (new Date(expiry) < new Date(new Date().toDateString())) {
+    showMessage("La date d'expiration est déjà dépassée.", "danger");
+    return;
+  }
+
+  const totalUnits = boxes * unitsPerBox;
+
+  try {
+    const { error } = await supabaseClient
+      .from("medicine_batches")
+      .insert({
+        branch_id: currentBranch.id,
+        medicine_id: medicineId,
+        lot_number: el("receiptLot").value.trim(),
+        manufacture_date: el("receiptManufacture").value || null,
+        expiry_date: expiry,
+        boxes_received: boxes,
+        units_per_box_snapshot: unitsPerBox,
+        quantity_received_units: totalUnits,
+        quantity_available_units: totalUnits,
+        purchase_price_per_box: Number(el("receiptPurchase").value || 0),
+        selling_price_per_unit: Number(el("receiptSelling").value || 0),
+        status: "ACTIVE"
+      });
+
+    if (error) throw error;
+
+    showMessage("Réception enregistrée. Stock augmenté.");
+    showPage("stock");
+
+  } catch (error) {
+    showMessage("Erreur réception : " + error.message, "danger");
+  }
+}
+
+
+/* =====================================
+   VENTES
+===================================== */
+
+async function renderSales() {
+  if (!requireBranch()) return;
+
+  if (!canSell()) {
+    showMessage("Vous n'avez pas le droit de vendre.", "danger");
+    return;
+  }
+
+  try {
+    await loadMedicines();
+    saleCart = [];
+
+    const { data: insuranceCompanies, error } =
+      await supabaseClient
+        .from("insurance_companies")
+        .select("id, name")
+        .eq("is_active", true)
+        .order("name");
+
+    if (error) throw error;
+
+    const insuranceOptions = (insuranceCompanies || [])
+      .map(company => `
+        <option value="${company.id}">
+          ${escapeHTML(company.name)}
+        </option>
+      `).join("");
+
+    el("pageContent").innerHTML = `
+      <div class="card">
+        <h3>🛒 Nouvelle vente — ${escapeHTML(currentBranch.name)}</h3>
+
+        <h4>Informations du client</h4>
+
+        <div class="form-group">
+          <label>Nom du client</label>
+          <input id="saleCustomer" placeholder="Nom complet">
+        </div>
+
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input id="salePhone" placeholder="Téléphone du client">
+        </div>
+
+        <hr>
+        <h4>Ajouter des médicaments</h4>
+
+        <div class="form-group">
+          <label>Médicament</label>
+          <select id="saleMedicine" onchange="checkSaleMedicine()">
+            <option value="">Choisir un médicament</option>
+            ${medicinesCache
+              .filter(m => m.is_active !== false)
+              .map(m => `
+                <option value="${m.id}">
+                  ${escapeHTML(m.name)}
+                </option>
+              `).join("")}
+          </select>
+          <div id="saleMedicineStatus" class="mt-2"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Type de vente</label>
+          <select id="saleUnitType">
+            <option value="BOITE">Boîte complète</option>
+            <option value="UNITE">Unité</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Quantité à vendre</label>
+          <input id="saleQuantity" type="number" min="1" step="1" value="1">
+        </div>
+
+        <button type="button" class="btn btn-secondary"
+          onclick="addSaleItem()">
+          + Ajouter au panier
+        </button>
+
+        <div id="saleCartDisplay"></div>
+
+        <hr>
+        <h4>Récapitulatif de la vente</h4>
+
+        <div class="form-group">
+          <label>Remise (BIF)</label>
+          <input id="saleDiscount" type="number" min="0" value="0"
+            oninput="updateSaleCartDisplay(); updateSalePaymentSummary();">
+        </div>
+
+        <div id="saleTotalDisplay">
+          <h3>Total : 0 BIF</h3>
+        </div>
+
+        <hr>
+        <h4>Informations de paiement</h4>
+
+        <div class="form-group">
+          <label>Mode de paiement</label>
+          <select id="salePayment"
+            onchange="toggleInsuranceFields(); updateSalePaymentSummary();">
+            <option value="CASH">Espèces</option>
+            <option value="LUMICASH">Lumicash</option>
+            <option value="PURCHASE_ORDER">Bon de commande</option>
+            <option value="MUTUELLE">Mutuelle / Assurance</option>
+            <option value="COMPANY">Entreprise</option>
+            <option value="OTHER">Autre</option>
+          </select>
+        </div>
+
+        <div id="saleInsuranceFields" style="display:none;">
+          <hr>
+          <h4>🏥 Informations entreprise / assurance</h4>
+
+          <div class="form-group">
+            <label>Entreprise / Mutuelle</label>
+
+            <select id="saleInsuranceCompany"
+              onchange="syncSaleOrganization();">
+              <option value="">Choisir une entreprise</option>
+              ${insuranceOptions}
+            </select>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:15px;">
+            <button type="button" class="btn btn-success"
+              onclick="showAddInsuranceCompany()">
+              ➕ Ajouter entreprise
+            </button>
+
+            <button type="button" class="btn btn-secondary"
+              onclick="editInsuranceCompany()">
+              ✏️ Modifier
+            </button>
+
+            <button type="button" class="btn btn-danger"
+              onclick="deactivateInsuranceCompany()">
+              🗑️ Retirer
+            </button>
+          </div>
+
+          <div id="insuranceCompanyForm" class="card"
+            style="display:none; background:#f0fdfa; margin-bottom:15px;">
+
+            <h4 id="insuranceCompanyFormTitle">Nouvelle entreprise</h4>
+
+            <div class="form-group">
+              <label>Nom de l'entreprise</label>
+              <input id="newInsuranceCompanyName"
+                placeholder="Nom de l'entreprise">
+            </div>
+
+            <input type="hidden" id="editingInsuranceCompanyId">
+
+            <button type="button" class="btn"
+              onclick="saveInsuranceCompany()">
+              💾 Enregistrer
+            </button>
+
+            <button type="button" class="btn btn-secondary"
+              onclick="cancelInsuranceCompanyForm()">
+              Annuler
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Numéro d'affilié du patient (facultatif)</label>
+            <input id="saleMemberNumber" placeholder="Numéro d'affilié">
+          </div>
+
+          <div class="form-group">
+            <label>Numéro du bon de commande</label>
+            <input id="saleOrderNumber"
+              placeholder="Numéro du bon de commande"
+              oninput="syncSaleOrganization();">
+          </div>
+
+          <div class="form-group">
+            <label>Pourcentage de prise en charge (%)</label>
+            <input id="saleCoveragePercentage"
+              type="number" min="0" max="100" step="0.01"
+              placeholder="Exemple : 80"
+              oninput="updateSalePaymentSummary();">
+          </div>
+
+          <div id="salePaymentSummary" class="card"
+            style="background:#f0fdfa; margin-top:12px;">
+            <h4>Répartition automatique</h4>
+            <p>Ajoutez des médicaments pour calculer les montants.</p>
+          </div>
+
+          <div class="form-group">
+            <label>Mode de paiement du patient</label>
+            <select id="salePatientPaymentMethod">
+              <option value="CASH">Espèces</option>
+              <option value="LUMICASH">Lumicash</option>
+              <option value="OTHER">Autre</option>
+            </select>
+          </div>
+
+          <p class="text-muted">
+            La part de l'entreprise sera enregistrée comme créance.
+            Seul le montant réellement payé par le patient entrera en caisse.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label>Montant payé par le patient (BIF)</label>
+          <input id="salePaid" type="number" min="0" value="0">
+        </div>
+
+        <input type="hidden" id="saleOrganization">
+        <input type="hidden" id="saleOrderNumberNormal">
+
+        <div class="form-group">
+          <label>Référence de paiement</label>
+          <input id="saleReference"
+            placeholder="Référence Lumicash ou autre">
+        </div>
+
+        <button type="button" class="btn"
+          id="validateSaleButton"
+          onclick="validateSale()">
+          ✓ Valider la vente et générer la facture
+        </button>
+      </div>
+    `;
+
+    updateSaleCartDisplay();
+    toggleInsuranceFields();
+    updateSalePaymentSummary();
+
+  } catch (error) {
+    console.error("renderSales:", error);
+    showMessage(
+      "Erreur chargement vente : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+function showAddInsuranceCompany() {
+  el("editingInsuranceCompanyId").value = "";
+  el("newInsuranceCompanyName").value = "";
+  el("insuranceCompanyFormTitle").textContent =
+    "➕ Ajouter une entreprise";
+
+  el("insuranceCompanyForm").style.display = "block";
+}
+
+function cancelInsuranceCompanyForm() {
+  el("insuranceCompanyForm").style.display = "none";
+  el("editingInsuranceCompanyId").value = "";
+  el("newInsuranceCompanyName").value = "";
+}
+
+async function saveInsuranceCompany() {
+  const name = el("newInsuranceCompanyName")?.value.trim();
+  const editingId = el("editingInsuranceCompanyId")?.value;
+
+  if (!name) {
+    showMessage("Veuillez saisir le nom de l'entreprise.", "warning");
+    return;
+  }
+
+  try {
+    let result;
+
+    if (editingId) {
+      result = await supabaseClient
+        .from("insurance_companies")
+        .update({ name })
+        .eq("id", editingId);
+    } else {
+      result = await supabaseClient
+        .from("insurance_companies")
+        .insert({
+          name,
+          is_active: true
+        });
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage(
+      editingId
+        ? "Entreprise modifiée avec succès."
+        : "Nouvelle entreprise ajoutée avec succès.",
+      "success"
+    );
+
+    // Recharger la liste sans reconstruire toute la vente
+    const { data, error } = await supabaseClient
+      .from("insurance_companies")
+      .select("id, name")
+      .eq("is_active", true)
+      .order("name");
+
+    if (error) throw error;
+
+    const select = el("saleInsuranceCompany");
+    const previousId = editingId || "";
+
+    select.innerHTML = `
+      <option value="">Choisir une entreprise</option>
+      ${(data || []).map(company => `
+        <option value="${company.id}">
+          ${escapeHTML(company.name)}
+        </option>
+      `).join("")}
+    `;
+
+    if (editingId) {
+      select.value = editingId;
+    } else {
+      const added = (data || []).find(
+        company => company.name.toLowerCase() === name.toLowerCase()
+      );
+
+      if (added) select.value = added.id;
+    }
+
+    syncSaleOrganization();
+    cancelInsuranceCompanyForm();
+
+  } catch (error) {
+    console.error("saveInsuranceCompany:", error);
+    showMessage(
+      "Erreur entreprise : " + error.message,
+      "danger"
+    );
+  }
+}
+
+async function editInsuranceCompany() {
+  const select = el("saleInsuranceCompany");
+  const id = select?.value;
+
+  if (!id) {
+    showMessage("Choisissez d'abord une entreprise.", "warning");
+    return;
+  }
+
+  const companyName = select.selectedOptions[0].textContent.trim();
+
+  el("editingInsuranceCompanyId").value = id;
+  el("newInsuranceCompanyName").value = companyName;
+  el("insuranceCompanyFormTitle").textContent =
+    "✏️ Modifier l'entreprise";
+
+  el("insuranceCompanyForm").style.display = "block";
+}
+
+async function deactivateInsuranceCompany() {
+  const select = el("saleInsuranceCompany");
+  const id = select?.value;
+
+  if (!id) {
+    showMessage("Choisissez une entreprise à retirer.", "warning");
+    return;
+  }
+
+  const name = select.selectedOptions[0].textContent.trim();
+
+  if (!confirm(
+    `Voulez-vous retirer "${name}" de la liste des entreprises actives ?`
+  )) return;
+
+  try {
+    const { error } = await supabaseClient
+      .from("insurance_companies")
+      .update({ is_active: false })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    select.remove(select.selectedIndex);
+
+    if (el("saleOrganization")) {
+      el("saleOrganization").value = "";
+    }
+
+    showMessage(
+      "Entreprise retirée de la liste avec succès.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("deactivateInsuranceCompany:", error);
+    showMessage(
+      "Erreur lors du retrait : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+  
+
+
+
+
+  
+function toggleInsuranceFields() {
+  const payment = el("salePayment")?.value;
+  const fields = el("saleInsuranceFields");
+
+  const isThirdParty = [
+    "PURCHASE_ORDER",
+    "MUTUELLE",
+    "COMPANY"
+  ].includes(payment);
+
+  if (fields) {
+    fields.style.display = isThirdParty ? "block" : "none";
+  }
+
+  if (!isThirdParty) {
+    const paid = el("salePaid");
+    if (paid) updateSalePaymentSummary();
+  }
+}
+
+function syncSaleOrganization() {
+  const companySelect = el("saleInsuranceCompany");
+  const selectedCompany = companySelect?.selectedOptions?.[0];
+
+  if (el("saleOrganization")) {
+    el("saleOrganization").value =
+      selectedCompany && companySelect.value
+        ? selectedCompany.textContent.trim()
+        : "";
+  }
+
+  if (el("saleOrderNumberNormal")) {
+    el("saleOrderNumberNormal").value =
+      el("saleOrderNumber")?.value.trim() || "";
+  }
+}
+
+
+
+function getSaleTotalForPayment() {
+  // Calculer directement depuis le panier
+  const subtotal = (saleCart || []).reduce(
+    (sum, item) => sum + Number(item.line_total || 0),
+    0
+  );
+
+  const discount = Math.max(
+    0,
+    Number(el("saleDiscount")?.value || 0)
+  );
+
+  return Math.max(0, subtotal - discount);
+}
+
+
+function updateSalePaymentSummary() {
+  const payment = el("salePayment")?.value;
+  const total = getSaleTotalForPayment();
+
+  const percentageInput = el("saleCoveragePercentage");
+  const paidInput = el("salePaid");
+  const summary = el("salePaymentSummary");
+
+  const isThirdParty = [
+    "PURCHASE_ORDER",
+    "MUTUELLE",
+    "COMPANY"
+  ].includes(payment);
+
+  // Paiement normal
+  if (!isThirdParty) {
+    if (paidInput) {
+      paidInput.value = total;
+    }
+    return;
+  }
+
+  const rawPercentage = percentageInput?.value ?? "";
+  const percentage = rawPercentage.trim() === ""
+    ? 0
+    : Number(rawPercentage);
+
+  if (
+    !Number.isFinite(percentage) ||
+    percentage < 0 ||
+    percentage > 100
+  ) {
+    if (summary) {
+      summary.innerHTML = `
+        <p style="color:red;">
+          Pourcentage invalide. Entrez une valeur entre 0 et 100.
+        </p>
+      `;
+    }
+    return;
+  }
+
+  // Calcul automatique
+  const companyAmount = Math.round(
+    total * percentage / 100
+  );
+
+  const patientAmount = total - companyAmount;
+
+  // Montant payé par défaut par le patient
+  if (paidInput) {
+    paidInput.value = patientAmount;
+  }
+
+  const formatBIF = amount =>
+    Math.round(amount).toLocaleString("fr-FR") + " BIF";
+
+  if (summary) {
+    summary.innerHTML = `
+      <h4>Répartition automatique</h4>
+
+      <p>Total facture :
+        <strong>${formatBIF(total)}</strong>
+      </p>
+
+      <p>
+        Prise en charge entreprise (${percentage}%) :
+        <strong style="color:#075e54;">
+          ${formatBIF(companyAmount)}
+        </strong>
+      </p>
+
+      <p>
+        Part du patient (${100 - percentage}%) :
+        <strong>
+          ${formatBIF(patientAmount)}
+        </strong>
+      </p>
+
+      <hr>
+
+      <p>
+        <strong>Total vérifié :</strong>
+        ${formatBIF(companyAmount + patientAmount)}
+      </p>
+    `;
+  }
+
+  syncSaleOrganization();
+}
+
+
+
+
+
+
+async function addSaleItem() {
+  if (!requireBranch() || !canSell()) return;
+
+  try {
+    const medicineId = el("saleMedicine")?.value;
+    const saleUnit = el("saleUnitType")?.value;
+    const saleQuantity = Number(el("saleQuantity")?.value);
+
+    if (!medicineId || !Number.isInteger(saleQuantity) || saleQuantity <= 0) {
+      showMessage("Choisissez un médicament et une quantité entière valide.", "warning");
+      return;
+    }
+
+    if (!["BOITE", "UNITE"].includes(saleUnit)) {
+      showMessage("Type de vente invalide.", "warning");
+      return;
+    }
+
+    const medicine = medicinesCache.find(item => item.id === medicineId);
+
+    if (!medicine) {
+      showMessage("Médicament introuvable.", "danger");
+      return;
+    }
+
+    const unitsPerBox = Number(medicine.units_per_box || 0);
+    const boxPrice = Number(medicine.box_sale_price || 0);
+    const unitPrice = Number(medicine.unit_sale_price || 0);
+
+    if (!Number.isInteger(unitsPerBox) || unitsPerBox <= 0) {
+      showMessage("Nombre d'unités par boîte invalide.", "danger");
+      return;
+    }
+
+    // Les deux prix doivent être définis indépendamment.
+    if (
+      !Number.isFinite(boxPrice) ||
+      !Number.isFinite(unitPrice) ||
+      boxPrice <= 0 ||
+      unitPrice <= 0
+    ) {
+      showMessage(
+        "Les prix de vente par boîte et par unité doivent être supérieurs à zéro.",
+        "warning"
+      );
+      return;
+    }
+
+    const stockQuantity = saleUnit === "BOITE"
+      ? saleQuantity * unitsPerBox
+      : saleQuantity;
+
+    const lineTotal = saleUnit === "BOITE"
+      ? saleQuantity * boxPrice
+      : saleQuantity * unitPrice;
+
+    if (!Number.isSafeInteger(stockQuantity) ||
+        !Number.isFinite(lineTotal) || lineTotal <= 0) {
+      showMessage("Quantité ou prix invalide.", "danger");
+      return;
+    }
+
+    // Date locale YYYY-MM-DD
+    const now = new Date();
+    const today =
+      now.getFullYear() + "-" +
+      String(now.getMonth() + 1).padStart(2, "0") + "-" +
+      String(now.getDate()).padStart(2, "0");
+
+    // Vérifier uniquement les lots actifs, non expirés et disponibles.
+    const { data: batches, error } = await supabaseClient
+      .from("medicine_batches")
+      .select("id, quantity_available_units, expiry_date, created_at")
+      .eq("branch_id", currentBranch.id)
+      .eq("medicine_id", medicineId)
+      .eq("status", "ACTIVE")
+      .not("expiry_date", "is", null)
+      .gte("expiry_date", today)
+      .gt("quantity_available_units", 0)
+      .order("expiry_date", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    const available = (batches || []).reduce(
+      (sum, batch) => sum + Number(batch.quantity_available_units || 0),
+      0
+    );
+
+    if (available <= 0) {
+      showMessage(
+        "Aucun stock valide disponible. Vérifiez les dates d'expiration.",
+        "danger"
+      );
+      return;
+    }
+
+    // Prendre en compte les quantités déjà présentes dans le panier.
+    const alreadyInCart = saleCart
+      .filter(item => item.medicine_id === medicineId)
+      .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+
+    if (alreadyInCart + stockQuantity > available) {
+      showMessage(
+        `Stock valide insuffisant. Disponible : ${available} unités. Déjà dans le panier : ${alreadyInCart}. Nouvelle demande : ${stockQuantity}.`,
+        "danger"
+      );
+      return;
+    }
+
+    saleCart.push({
+      medicine_id: medicineId,
+      medicine_name: medicine.name,
+      sale_quantity: saleQuantity,
+      sale_unit: saleUnit,
+      quantity: stockQuantity,
+      units_per_box: unitsPerBox,
+      box_price: boxPrice,
+      unit_price: unitPrice,
+      line_total: lineTotal
+    });
+
+    updateSaleCartDisplay();
+
+    el("saleQuantity").value = 1;
+
+    showMessage(`${medicine.name} ajouté au panier.`, "success");
+
+  } catch (error) {
+    console.error("addSaleItem:", error);
+    showMessage("Erreur ajout médicament : " + error.message, "danger");
+  }
+}
+
+
+async function checkSaleMedicine() {
+  const medicineId = el("saleMedicine")?.value;
+  const box = el("saleMedicineStatus");
+
+  if (!box) return;
+
+  if (!medicineId) {
+    box.innerHTML = "";
+    return;
+  }
+
+  box.innerHTML = "Vérification du stock et des dates d'expiration...";
+
+  try {
+    const todayDate = new Date();
+    const today =
+      todayDate.getFullYear() + "-" +
+      String(todayDate.getMonth() + 1).padStart(2, "0") + "-" +
+      String(todayDate.getDate()).padStart(2, "0");
+
+    const { data: batches, error } = await supabaseClient
+      .from("medicine_batches")
+      .select("id, lot_number, expiry_date, quantity_available_units, status")
+      .eq("branch_id", currentBranch.id)
+      .eq("medicine_id", medicineId)
+      .order("expiry_date", { ascending: true });
+
+    if (error) throw error;
+
+    const allBatches = batches || [];
+
+    const validBatches = allBatches
+      .filter(b =>
+        b.status === "ACTIVE" &&
+        b.expiry_date &&
+        b.expiry_date >= today &&
+        Number(b.quantity_available_units || 0) > 0
+      )
+      .sort((a, b) =>
+        a.expiry_date.localeCompare(b.expiry_date)
+      );
+
+    const available = validBatches.reduce(
+      (sum, b) => sum + Number(b.quantity_available_units || 0),
+      0
+    );
+
+    const medicine = medicinesCache.find(m => m.id === medicineId);
+
+    if (available <= 0) {
+      const hasExpired = allBatches.some(
+        b => b.expiry_date && b.expiry_date < today &&
+             Number(b.quantity_available_units || 0) > 0
+      );
+
+      box.innerHTML = `
+        <div class="alert alert-danger">
+          <strong>Vente impossible</strong>
+          <p>
+            ${hasExpired
+              ? "Ce médicament possède uniquement des lots expirés ou sans stock valide."
+              : "Stock épuisé ou aucun lot valide disponible."}
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    const firstBatch = validBatches[0];
+
+    const days = Math.ceil(
+      (new Date(firstBatch.expiry_date + "T00:00:00") -
+       new Date(today + "T00:00:00")) / 86400000
+    );
+
+    box.innerHTML = `
+      <div class="alert alert-success">
+        <strong>Stock disponible</strong>
+        <p>Quantité totale disponible : ${available} unités</p>
+        <p>Lot sélectionné automatiquement : ${escapeHTML(firstBatch.lot_number || "Sans numéro")}</p>
+        <p>Date d'expiration : ${firstBatch.expiry_date}</p>
+        <p>
+          ${days === 0
+            ? "Attention : expire aujourd'hui."
+            : days <= 30
+              ? `Attention : expire dans ${days} jour(s).`
+              : `Expire dans ${days} jours.`}
+        </p>
+        <p>Prix boîte : ${formatMoney(medicine.box_sale_price)}</p>
+        <p>Prix unité : ${formatMoney(medicine.unit_sale_price)}</p>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("checkSaleMedicine:", error);
+    box.innerHTML = `
+      <div class="alert alert-danger">
+        Erreur de vérification : ${escapeHTML(error.message)}
+      </div>
+    `;
+  }
+}
+
+
+
+
+
+
+  
+
+function updateSaleCartDisplay() {
+  const box = el("saleCartDisplay");
+  if (!box) return;
+
+  const total = saleCart.reduce(
+    (sum, item) => sum + Number(item.line_total || 0),
+    0
+  );
+
+  if (saleCart.length === 0) {
+    box.innerHTML = `
+      <h4>Panier</h4>
+      <p>Aucun médicament ajouté.</p>
+      <strong>Total : ${formatMoney(0)}</strong>
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <h4>Panier</h4>
+
+    ${saleCart.map((item, index) => {
+      const quantity = Number(item.sale_quantity || 0);
+      const units = Number(item.quantity || 0);
+      const unitType = item.sale_unit || "UNITE";
+      const boxPrice = Number(item.box_price || 0);
+      const unitsPerBox = Number(item.units_per_box || 0);
+      const unitPrice = Number(item.unit_price || 0);
+      const lineTotal = Number(item.line_total || 0);
+
+      const quantityLabel = unitType === "BOITE"
+        ? `${quantity} boîte(s) (${units} unités)`
+        : `${quantity} unité(s)`;
+
+      return `
+        <div class="sale-cart-item">
+          <p><strong>${escapeHTML(item.medicine_name)}</strong></p>
+
+          <p>Type : ${unitType === "BOITE" ? "Boîte complète" : "Unité"}</p>
+
+          <p>Prix boîte : ${formatMoney(boxPrice)}</p>
+          <p>Unités par boîte : ${unitsPerBox}</p>
+          <p>Prix unité : ${formatMoney(unitPrice)}</p>
+          <p>Quantité : ${quantityLabel}</p>
+
+          <p>
+            Sous-total :
+            <strong>${formatMoney(lineTotal)}</strong>
+          </p>
+
+          <button class="btn btn-danger"
+            onclick="removeSaleItem(${index})">
+            Supprimer
+          </button>
+        </div>
+      `;
+    }).join("")}
+
+    <hr>
+    <h3>Total : ${formatMoney(total)}</h3>
+  `;
+}
+
+
+function removeSaleItem(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= saleCart.length) {
+    showMessage("Article introuvable dans le panier.", "warning");
+    return;
+  }
+
+  saleCart.splice(index, 1);
+  updateSaleCartDisplay();
+
+  showMessage("Article supprimé du panier.", "success");
+}
+
+
+
+async function processSale() {
+  if (!requireBranch() || !canSell()) return;
+
+  if (!saleCart.length) {
+    showMessage("Le panier est vide.", "warning");
+    return;
+  }
+
+  const validateButton = el("validateSaleButton");
+
+  if (validateButton?.disabled) return;
+  if (validateButton) validateButton.disabled = true;
+
+  try {
+    const customerName = el("saleCustomer")?.value.trim() || "";
+    const customerPhone = el("salePhone")?.value.trim() || "";
+    const paymentMethod = el("salePayment")?.value || "";
+
+    const amountPaid = Number(el("salePaid")?.value || 0);
+    const discount = Number(el("saleDiscount")?.value || 0);
+
+    const referenceNumber =
+      el("saleReference")?.value.trim() || "";
+
+    const isCoverage = ["MUTUELLE", "COMPANY"].includes(paymentMethod);
+
+    const validMethods = [
+      "CASH",
+      "LUMICASH",
+      "PURCHASE_ORDER",
+      "MUTUELLE",
+      "COMPANY",
+      "OTHER"
+    ];
+
+    if (!validMethods.includes(paymentMethod)) {
+      throw new Error("Mode de paiement invalide.");
+    }
+
+    if (
+      !Number.isFinite(amountPaid) ||
+      !Number.isFinite(discount) ||
+      amountPaid < 0 ||
+      discount < 0
+    ) {
+      throw new Error("Montant payé ou remise invalide.");
+    }
+
+    if (isCoverage && discount !== 0) {
+      throw new Error(
+        "La remise doit être égale à zéro pour une vente Tiers Payant."
+      );
+    }
+
+    const companyId = isCoverage
+      ? el("saleInsuranceCompany")?.value || null
+      : null;
+
+    // Vérifier que cet ID correspond au select de convention
+    const conventionId = isCoverage
+      ? el("saleInsuranceConvention")?.value || null
+      : null;
+
+    const coveragePercentage = isCoverage
+      ? Number(el("saleCoveragePercentage")?.value)
+      : 0;
+
+    const memberNumber = isCoverage
+      ? el("saleMemberNumber")?.value.trim() || ""
+      : "";
+
+    const purchaseOrderNumber = isCoverage
+      ? el("saleOrderNumber")?.value.trim() || ""
+      : el("saleOrderNumberNormal")?.value.trim() || "";
+
+    const patientPaymentMethod = isCoverage
+      ? el("salePatientPaymentMethod")?.value
+      : null;
+
+    if (isCoverage) {
+      if (!companyId) {
+        throw new Error("Choisissez une entreprise d'assurance.");
+      }
+
+      if (!purchaseOrderNumber) {
+        throw new Error("Le numéro du bon de commande est obligatoire.");
+      }
+
+      if (
+        !Number.isFinite(coveragePercentage) ||
+        coveragePercentage < 0 ||
+        coveragePercentage > 100
+      ) {
+        throw new Error(
+          "Le pourcentage de couverture doit être entre 0 et 100."
+        );
+      }
+
+      if (!["CASH", "LUMICASH", "OTHER"].includes(patientPaymentMethod)) {
+        throw new Error("Mode de paiement du patient invalide.");
+      }
+    }
+
+    // Vérification des articles
+    for (const item of saleCart) {
+      const quantity = Number(item.sale_quantity);
+
+      if (
+        !item.medicine_id ||
+        !["BOITE", "UNITE"].includes(item.sale_unit) ||
+        !Number.isInteger(quantity) ||
+        quantity <= 0
+      ) {
+        throw new Error(
+          "Un article du panier contient des données invalides."
+        );
+      }
+
+      if (
+        !Number.isFinite(Number(item.box_price)) ||
+        !Number.isFinite(Number(item.unit_price)) ||
+        Number(item.box_price) <= 0 ||
+        Number(item.unit_price) <= 0
+      ) {
+        throw new Error(
+          "Les prix de vente par boîte et par unité doivent être supérieurs à zéro."
+        );
+      }
+    }
+
+    const estimatedSubtotal = saleCart.reduce(
+      (sum, item) => sum + Number(item.line_total || 0),
+      0
+    );
+
+    const estimatedTotal = Number(
+      (estimatedSubtotal - discount).toFixed(2)
+    );
+
+    if (
+      !Number.isFinite(estimatedSubtotal) ||
+      !Number.isFinite(estimatedTotal) ||
+      estimatedTotal <= 0 ||
+      discount > estimatedSubtotal
+    ) {
+      throw new Error("Le total ou la remise est invalide.");
+    }
+
+    const items = saleCart.map(item => ({
+      medicine_id: item.medicine_id,
+      sale_unit: item.sale_unit,
+      sale_quantity: Number(item.sale_quantity)
+    }));
+
+    let data;
+    let error;
+
+    // =====================================
+    // VENTE AVEC ASSURANCE / TIERS PAYANT
+    // =====================================
+
+    if (isCoverage) {
+      const companyAmount = Number(
+        (estimatedTotal * coveragePercentage / 100).toFixed(2)
+      );
+
+      const patientAmount = Number(
+        (estimatedTotal - companyAmount).toFixed(2)
+      );
+
+      if (amountPaid > patientAmount) {
+        throw new Error(
+          `Le patient ne peut pas payer plus que sa part (${formatMoney(patientAmount)}).`
+        );
+      }
+
+      const result = await supabaseClient.rpc(
+        "process_sale_with_coverage_v2",
+        {
+          p_branch_id: currentBranch.id,
+          p_items: items,
+          p_company_id: companyId,
+          p_convention_id: conventionId,
+          p_purchase_order_number: purchaseOrderNumber,
+          p_coverage_percentage: coveragePercentage,
+          p_insurance_member_number: memberNumber || null,
+          p_customer_name: customerName || null,
+          p_customer_phone: customerPhone || null,
+
+          p_discount: discount,
+          
+          p_patient_amount_paid: amountPaid,
+          p_patient_payment_method: patientPaymentMethod
+        }
+      );
+
+      data = result.data;
+      error = result.error;
+
+    } else {
+
+      // =====================================
+      // VENTE NORMALE
+      // =====================================
+
+      if (amountPaid > estimatedTotal) {
+        throw new Error(
+          "Le montant payé dépasse le total de la vente."
+        );
+      }
+
+      const organizationName =
+        el("saleOrganization")?.value.trim() || "";
+
+      const result = await supabaseClient.rpc(
+        "process_sale",
+        {
+          p_branch_id: currentBranch.id,
+          p_items: items,
+          p_customer_name: customerName || null,
+          p_customer_phone: customerPhone || null,
+          p_discount: discount,
+          p_payment_method: paymentMethod,
+          p_amount_paid: amountPaid,
+          p_organization_name: organizationName || null,
+          p_purchase_order_number: purchaseOrderNumber || null,
+          p_reference_number: referenceNumber || null
+        }
+      );
+
+      data = result.data;
+      error = result.error;
+    }
+
+    if (error) throw error;
+
+    if (!data || !data.sale_id) {
+      throw new Error(
+        data?.message ||
+        "La vente n'a pas été confirmée par le serveur."
+      );
+    }
+
+    // =====================================
+    // VENTE ENREGISTRÉE
+    // =====================================
+
+    saleCart = [];
+    updateSaleCartDisplay();
+
+    if (isCoverage) {
+      const companyAmount = Number(
+        (estimatedTotal * coveragePercentage / 100).toFixed(2)
+      );
+
+      const patientAmount = Number(
+        (estimatedTotal - companyAmount).toFixed(2)
+      );
+
+      const patientBalance = Number(
+        (patientAmount - amountPaid).toFixed(2)
+      );
+
+      showMessage(
+        `Vente Tiers Payant enregistrée. Total : ${formatMoney(estimatedTotal)}. Part assurance : ${formatMoney(companyAmount)}. Part patient : ${formatMoney(patientAmount)}. Reste patient : ${formatMoney(patientBalance)}.`,
+        "success"
+      );
+
+    } else {
+      showMessage(
+        `Vente enregistrée avec succès. Total : ${formatMoney(data.total_amount)}. Reste à payer : ${formatMoney(data.balance)}.`,
+        "success"
+      );
+    }
+
+    await showInvoice(data.sale_id);
+
+  } catch (error) {
+    console.error("processSale:", error);
+
+    showMessage(
+      "Erreur vente : " + (error.message || "Erreur inconnue"),
+      "danger"
+    );
+
+  } finally {
+    if (validateButton) validateButton.disabled = false;
+  }
+}
+
+// Une seule fonction validateSale
+async function validateSale() {
+  return processSale();
+}
+
+
+
+/* =====================================
+   ALERTES STOCK ET EXPIRATION
+===================================== */
+
+
+
+async function renderAlerts() {
+  if (!requireBranch()) return;
+
+  el("pageContent").innerHTML = `
+    <div class="card">
+      <h3>🔔 Alertes de stock et péremption</h3>
+      <div id="alertsList">Chargement...</div>
+    </div>
+  `;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("medicine_batches")
+      .select("*")
+      .eq("branch_id", currentBranch.id)
+      .order("expiry_date", { ascending: true });
+
+    if (error) throw error;
+
+    await loadMedicines();
+
+    const now = new Date();
+    const today = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+
+    const warningDate = new Date(today);
+    warningDate.setDate(warningDate.getDate() + 90);
+
+    const todayString =
+      today.getFullYear() + "-" +
+      String(today.getMonth() + 1).padStart(2, "0") + "-" +
+      String(today.getDate()).padStart(2, "0");
+
+    let expiredHTML = "";
+    let nearExpiryHTML = "";
+    let lowStockHTML = "";
+    let emptyStockHTML = "";
+
+    (data || []).forEach(batch => {
+      const medicine = medicinesCache.find(
+        item => item.id === batch.medicine_id
+      );
+
+      const medicineName = escapeHTML(
+        medicine?.name || "Médicament inconnu"
+      );
+
+      const lot = escapeHTML(batch.lot_number || "N/A");
+      const quantity = Number(
+        batch.quantity_available_units || 0
+      );
+
+      const expiryDate = batch.expiry_date
+        ? new Date(batch.expiry_date + "T00:00:00")
+        : null;
+
+      const isExpired =
+        batch.expiry_date &&
+        batch.expiry_date < todayString;
+
+      // Stock expiré
+      if (isExpired && quantity > 0) {
+        expiredHTML += `
+          <div class="alert alert-danger">
+            <strong>⛔ Médicament expiré</strong><br>
+            ${medicineName}<br>
+            Lot : ${lot}<br>
+            Expiration : ${escapeHTML(batch.expiry_date)}<br>
+            Quantité restante : ${quantity} unités
+          </div>
+        `;
+      }
+
+      // Expiration dans les 90 jours
+      else if (
+        expiryDate &&
+        expiryDate >= today &&
+        expiryDate <= warningDate &&
+        quantity > 0
+      ) {
+        nearExpiryHTML += `
+          <div class="alert alert-warning">
+            <strong>⚠️ Expiration proche</strong><br>
+            ${medicineName}<br>
+            Lot : ${lot}<br>
+            Expiration : ${escapeHTML(batch.expiry_date)}
+          </div>
+        `;
+      }
+
+      // Stock épuisé
+      if (quantity <= 0) {
+        emptyStockHTML += `
+          <div class="alert alert-danger">
+            Stock épuisé : ${medicineName}<br>
+            Lot : ${lot}
+          </div>
+        `;
+      }
+
+      // Stock faible uniquement pour les lots non expirés
+      else if (!isExpired && quantity <= 10) {
+        lowStockHTML += `
+          <div class="alert alert-warning">
+            Stock faible : ${medicineName}<br>
+            Lot : ${lot}<br>
+            Quantité : ${quantity} unités
+          </div>
+        `;
+      }
+    });
+
+    const html =
+      expiredHTML +
+      nearExpiryHTML +
+      lowStockHTML +
+      emptyStockHTML;
+
+    el("alertsList").innerHTML = html ||
+      `<div class="alert alert-success">
+        Aucune alerte détectée.
+      </div>`;
+
+  } catch (error) {
+    console.error("renderAlerts:", error);
+    showMessage(
+      "Erreur chargement alertes : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+
+  
+
+
+/* =====================================
+   FACTURES
+===================================== */
+
+async function renderInvoices() {
+  if (!requireBranch()) return;
+
+  el("pageContent").innerHTML = `
+    <div class="card">
+      <h3>🧾 Factures</h3>
+      <div id="invoiceList">Chargement...</div>
+    </div>
+  `;
+
+  try {
+    const { data: sales, error: salesError } =
+      await supabaseClient
+        .from("sales")
+        .select(`
+          id,
+          invoice_number,
+          customer_name,
+          customer_phone,
+          total_amount,
+          created_at,
+          status
+        `)
+        .eq("branch_id", currentBranch.id)
+        .eq("status", "COMPLETED")
+        .order("created_at", { ascending: false });
+
+    if (salesError) throw salesError;
+
+    if (!sales || sales.length === 0) {
+      el("invoiceList").innerHTML =
+        `<p class="muted">Aucune facture disponible.</p>`;
+      return;
+    }
+
+    const saleIds = sales.map(sale => sale.id);
+
+    const { data: payments, error: paymentsError } =
+      await supabaseClient
+        .from("payments")
+        .select(`
+          sale_id,
+          amount,
+          payment_method
+        `)
+        .eq("branch_id", currentBranch.id)
+        .in("sale_id", saleIds);
+
+    if (paymentsError) throw paymentsError;
+
+    const paymentLabels = {
+      CASH: "Espèces",
+      LUMICASH: "Lumicash",
+      PURCHASE_ORDER: "Bon de commande",
+      MUTUELLE: "Mutuelle",
+      COMPANY: "Entreprise",
+      OTHER: "Autre"
+    };
+
+    const rows = sales.map(sale => {
+      const salePayments = (payments || []).filter(
+        payment => payment.sale_id === sale.id
+      );
+
+      const total = Number(sale.total_amount || 0);
+
+      const paid = salePayments.reduce(
+        (sum, payment) =>
+          sum + Number(payment.amount || 0),
+        0
+      );
+
+      const balance = Math.max(0, total - paid);
+
+      const methods = [
+        ...new Set(
+          salePayments.map(payment =>
+            paymentLabels[payment.payment_method] ||
+            payment.payment_method
+          )
+        )
+      ].join(", ");
+
+      const date = sale.created_at
+        ? new Date(sale.created_at).toLocaleString("fr-FR")
+        : "";
+
+      return [
+        escapeHTML(sale.invoice_number || ""),
+        escapeHTML(date),
+        escapeHTML(sale.customer_name || "Client comptant"),
+        formatMoney(total),
+        formatMoney(paid),
+        formatMoney(balance),
+        escapeHTML(methods || "Non payé"),
+        `<button class="btn"
+          onclick="showInvoice('${sale.id}')">
+          Voir facture
+        </button>`
+      ];
+    });
+
+    el("invoiceList").innerHTML = genericTableHTML(
+      [
+        "Facture",
+        "Date",
+        "Client",
+        "Total",
+        "Payé",
+        "Solde",
+        "Paiement",
+        "Action"
+      ],
+      rows
+    );
+
+  } catch (error) {
+    console.error("Erreur factures :", error);
+
+    showMessage(
+      "Erreur chargement factures : " + error.message,
+      "danger"
+    );
+  }
+}
+
+  
+
+
+async function showInvoice(saleId) {
+  if (!requireBranch()) return;
+
+  try {
+    // =====================================
+    // 1. INFORMATIONS DE LA VENTE
+    // =====================================
+
+    const { data: sale, error: saleError } =
+      await supabaseClient
+        .from("sales")
+        .select("*")
+        .eq("id", saleId)
+        .eq("branch_id", currentBranch.id)
+        .single();
+
+    if (saleError) throw saleError;
+
+    // =====================================
+    // 2. ARTICLES DE LA VENTE
+    // =====================================
+
+    const { data: items, error: itemsError } =
+      await supabaseClient
+        .from("sale_items")
+        .select("*")
+        .eq("sale_id", saleId)
+        .eq("branch_id", currentBranch.id);
+
+    if (itemsError) throw itemsError;
+
+    // =====================================
+    // 3. HISTORIQUE DES PAIEMENTS
+    // =====================================
+
+    const { data: payments, error: paymentsError } =
+      await supabaseClient
+        .from("payments")
+        .select("*")
+        .eq("sale_id", saleId)
+        .eq("branch_id", currentBranch.id)
+        .order("created_at", { ascending: true });
+
+    if (paymentsError) throw paymentsError;
+
+    // =====================================
+    // 4. COUVERTURE ENTREPRISE / ASSURANCE
+    // =====================================
+
+    const { data: coverage, error: coverageError } =
+      await supabaseClient
+        .from("sale_coverage")
+        .select("*")
+        .eq("sale_id", saleId)
+        .eq("branch_id", currentBranch.id)
+        .maybeSingle();
+
+    if (coverageError) throw coverageError;
+
+    let companyName = "";
+
+    if (coverage?.company_id) {
+      const { data: company, error: companyError } =
+        await supabaseClient
+          .from("insurance_companies")
+          .select("name")
+          .eq("id", coverage.company_id)
+          .maybeSingle();
+
+      if (companyError) throw companyError;
+
+      companyName = company?.name || "";
+    }
+
+    await loadMedicines();
+
+    // =====================================
+    // 5. CALCUL DES MONTANTS
+    // =====================================
+
+    const total = Number(sale.total_amount || 0);
+    const subtotal = Number(sale.subtotal ?? total);
+    const discount = Number(sale.discount || 0);
+
+    const isCoverage = !!coverage;
+
+    const coveragePercentage = isCoverage
+      ? Number(coverage.coverage_percentage || 0)
+      : 0;
+
+    // Utiliser les montants enregistrés.
+    // Si un montant manque, calculer à partir du pourcentage.
+
+    const companyAmount = isCoverage
+      ? Number(
+          coverage.company_amount ??
+          Math.round(total * coveragePercentage / 100)
+        )
+      : 0;
+
+    const patientAmount = isCoverage
+      ? Number(
+          coverage.patient_amount ??
+          (total - companyAmount)
+        )
+      : total;
+
+    // =====================================
+    // 6. SÉPARATION DES PAIEMENTS
+    // =====================================
+
+    const patientPayments = (payments || []).filter(payment => {
+      const payer = String(payment.payer_type || "").toUpperCase();
+
+      if (payer === "PATIENT") return true;
+      if (payer === "COMPANY") return false;
+
+      return !payment.company_id;
+    });
+
+    const companyPayments = (payments || []).filter(payment => {
+      const payer = String(payment.payer_type || "").toUpperCase();
+
+      if (payer === "COMPANY") return true;
+      if (payer === "PATIENT") return false;
+
+      return !!payment.company_id;
+    });
+
+    const patientPaid = patientPayments.reduce(
+      (sum, payment) =>
+        sum + Number(payment.amount || 0),
+      0
+    );
+
+    const companyPaid = companyPayments.reduce(
+      (sum, payment) =>
+        sum + Number(payment.amount || 0),
+      0
+    );
+
+    const patientBalance = Math.max(
+      0,
+      patientAmount - patientPaid
+    );
+
+    const companyBalance = Math.max(
+      0,
+      companyAmount - companyPaid
+    );
+
+    const totalPaid = patientPaid + companyPaid;
+
+    const totalBalance = Math.max(
+      0,
+      total - totalPaid
+    );
+
+    // =====================================
+    // 7. STATUT DE PAIEMENT
+    // =====================================
+
+    let paymentStatus = "Non payée";
+
+    if (totalBalance <= 0.01) {
+      paymentStatus = "Entièrement réglée";
+    } else if (totalPaid > 0) {
+      paymentStatus = "Partiellement réglée";
+    }
+
+    const paymentLabels = {
+      CASH: "Espèces",
+      LUMICASH: "Lumicash",
+      PURCHASE_ORDER: "Bon de commande",
+      MUTUELLE: "Mutuelle",
+      COMPANY: "Entreprise",
+      OTHER: "Autre"
+    };
+
+    const formatDate = date => {
+      if (!date) return "-";
+
+      return new Date(date).toLocaleString("fr-FR");
+    };
+
+    // =====================================
+    // 8. LIGNES DES MÉDICAMENTS
+    // =====================================
+
+    const rows = (items || []).map(item => {
+      const medicine = medicinesCache.find(
+        m => m.id === item.medicine_id
+      );
+
+      return [
+        escapeHTML(medicine?.name || "Médicament"),
+        Number(item.quantity || 0),
+        formatMoney(item.unit_price),
+        formatMoney(item.discount || 0),
+        formatMoney(item.line_total)
+      ];
+    });
+
+    // =====================================
+    // 9. HISTORIQUE DES PAIEMENTS
+    // =====================================
+
+    const paymentRows = (payments || []).map(payment => {
+      const payerType = String(
+        payment.payer_type ||
+        (payment.company_id ? "COMPANY" : "PATIENT")
+      ).toUpperCase();
+
+      const payerLabel = payerType === "COMPANY"
+        ? "Entreprise"
+        : "Patient";
+
+      return `
+        <tr>
+          <td>${escapeHTML(payerLabel)}</td>
+
+          <td>
+            ${escapeHTML(
+              paymentLabels[payment.payment_method] ||
+              payment.payment_method ||
+              "-"
+            )}
+          </td>
+
+          <td>${formatMoney(payment.amount)}</td>
+
+          <td>
+            ${escapeHTML(payment.organization_name || "-")}
+          </td>
+
+          <td>
+            ${escapeHTML(payment.purchase_order_number || "-")}
+          </td>
+
+          <td>${escapeHTML(formatDate(payment.created_at))}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const saleDate = formatDate(sale.created_at);
+
+    // =====================================
+    // 10. RÉPARTITION FINANCIÈRE
+    // =====================================
+
+    const coverageHTML = isCoverage ? `
+      <div style="
+        border:1px solid #cbd5e1;
+        border-radius:10px;
+        padding:15px;
+        margin:15px 0;
+      ">
+
+        <h3 style="color:#075e54">
+          🏥 RÉPARTITION ENTREPRISE / PATIENT
+        </h3>
+
+        <p>
+          <strong>Entreprise :</strong>
+          ${escapeHTML(companyName || sale.organization_name || "Non précisée")}
+        </p>
+
+        <p>
+          <strong>Numéro de bon de commande :</strong>
+          ${escapeHTML(
+            coverage.purchase_order_number ||
+            sale.purchase_order_number ||
+            "-"
+          )}
+        </p>
+
+        <p>
+          <strong>Numéro affilié :</strong>
+          ${escapeHTML(coverage.insurance_member_number || "-")}
+        </p>
+
+        <p>
+          <strong>Pourcentage de couverture :</strong>
+          ${coveragePercentage} %
+        </p>
+
+        <hr>
+
+        <h3>1. PART DE L'ENTREPRISE</h3>
+
+        <p>Pourcentage : ${coveragePercentage}%</p>
+
+        <h2 style="color:#075e54">
+          ${formatMoney(companyAmount)}
+        </h2>
+
+        <p>Déjà payé par l'entreprise :</p>
+
+        <h3 style="color:#16a34a">
+          ${formatMoney(companyPaid)}
+        </h3>
+
+        <p>Reste à payer par l'entreprise :</p>
+
+        <h3 style="color:#dc2626">
+          ${formatMoney(companyBalance)}
+        </h3>
+
+        <hr>
+
+        <h3>2. PART DU PATIENT</h3>
+
+        <p>Pourcentage : ${100 - coveragePercentage}%</p>
+
+        <h2 style="color:#075e54">
+          ${formatMoney(patientAmount)}
+        </h2>
+
+        <p>Déjà payé par le patient :</p>
+
+        <h3 style="color:#16a34a">
+          ${formatMoney(patientPaid)}
+        </h3>
+
+        <p>Reste à payer par le patient :</p>
+
+        <h3 style="color:#dc2626">
+          ${formatMoney(patientBalance)}
+        </h3>
+
+        <hr>
+
+        <h3>3. TOTAL GÉNÉRAL</h3>
+
+        <p>
+          Part entreprise :
+          <strong>${formatMoney(companyAmount)}</strong>
+        </p>
+
+        <p>
+          Part patient :
+          <strong>${formatMoney(patientAmount)}</strong>
+        </p>
+
+        <h2 style="color:#075e54">
+          TOTAL FACTURE : ${formatMoney(total)}
+        </h2>
+
+        <p>
+          Total encaissé :
+          <strong>${formatMoney(totalPaid)}</strong>
+        </p>
+
+        <p>
+          Total restant à recouvrer :
+          <strong style="color:#dc2626">
+            ${formatMoney(totalBalance)}
+          </strong>
+        </p>
+
+      </div>
+    ` : `
+      <div style="
+        border:1px solid #cbd5e1;
+        border-radius:10px;
+        padding:15px;
+        margin:15px 0;
+      ">
+
+        <h3>RÉCAPITULATIF DU PATIENT</h3>
+
+        <p>Montant total :</p>
+        <h2>${formatMoney(total)}</h2>
+
+        <p>Déjà payé :</p>
+        <h3 style="color:#16a34a">
+          ${formatMoney(patientPaid)}
+        </h3>
+
+        <p>Reste à payer :</p>
+        <h3 style="color:#dc2626">
+          ${formatMoney(patientBalance)}
+        </h3>
+
+      </div>
+    `;
+
+    // =====================================
+    // 11. AFFICHAGE FACTURE
+    // =====================================
+
+    el("pageContent").innerHTML = `
+      <div class="card" id="printInvoice">
+
+        <div style="text-align:center">
+          <h1 style="color:#075e54">
+            PHARMACIE RAMBA
+          </h1>
+
+          <h2>FACTURE CLIENT</h2>
+
+          <p>Votre santé, notre priorité</p>
+        </div>
+
+        <hr>
+
+        <h3>Informations de la pharmacie</h3>
+
+        <p>
+          <strong>Pharmacie :</strong>
+          ${escapeHTML(currentBranch.name || "")}
+        </p>
+
+        <p>
+          <strong>Adresse :</strong>
+          ${escapeHTML(currentBranch.address || "")}
+        </p>
+
+        <p>
+          <strong>Numéro facture :</strong>
+          ${escapeHTML(sale.invoice_number || "")}
+        </p>
+
+        <p>
+          <strong>Date :</strong>
+          ${escapeHTML(saleDate)}
+        </p>
+
+        <hr>
+
+        <h3>Informations client</h3>
+
+        <p>
+          <strong>Nom :</strong>
+          ${escapeHTML(sale.customer_name || "Client comptant")}
+        </p>
+
+        <p>
+          <strong>Téléphone :</strong>
+          ${escapeHTML(sale.customer_phone || "-")}
+        </p>
+
+        <hr>
+
+        <h3>DÉTAILS DES MÉDICAMENTS</h3>
+
+        ${genericTableHTML(
+          [
+            "Médicament",
+            "Quantité",
+            "Prix unité",
+            "Remise",
+            "Total"
+          ],
+          rows
+        )}
+
+        <hr>
+
+        <div style="text-align:right">
+
+          <p>
+            Sous-total :
+            <strong>${formatMoney(subtotal)}</strong>
+          </p>
+
+          <p>
+            Remise :
+            <strong>${formatMoney(discount)}</strong>
+          </p>
+
+          <h2 style="color:#075e54">
+            TOTAL FACTURE : ${formatMoney(total)}
+          </h2>
+
+        </div>
+
+        ${coverageHTML}
+
+        <hr>
+
+        <h3>HISTORIQUE DES PAIEMENTS</h3>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Payeur</th>
+                <th>Mode paiement</th>
+                <th>Montant</th>
+                <th>Organisation</th>
+                <th>Bon commande</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${paymentRows || `
+                <tr>
+                  <td colspan="6">
+                    Aucun paiement enregistré
+                  </td>
+                </tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+
+        <hr>
+
+        <h3>STATUT DE PAIEMENT</h3>
+
+        <h2 style="
+          color:${totalBalance <= 0.01 ? "#16a34a" : "#dc2626"}
+        ">
+          ${escapeHTML(paymentStatus)}
+        </h2>
+
+        <p>
+          <strong>Total encaissé :</strong>
+          ${formatMoney(totalPaid)}
+        </p>
+
+        <p>
+          <strong>Solde total :</strong>
+          ${formatMoney(totalBalance)}
+        </p>
+
+        <hr>
+
+        <div style="text-align:center">
+          <h3>Merci de votre confiance !</h3>
+          <p>PHARMACIE RAMBA</p>
+          <p>Votre santé, notre priorité</p>
+        </div>
+
+      </div>
+
+      <div class="no-print"
+        style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+
+        <button class="btn" onclick="window.print()">
+          🖨️ Imprimer facture
+        </button>
+
+        <button class="btn btn-light"
+          onclick="showPage('invoices')">
+          Retour aux factures
+        </button>
+
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("Erreur facture :", error);
+
+    showMessage(
+      "Impossible d'afficher la facture : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+
+
+
+
+
+/* =====================================
+   RAPPORTS
+===================================== */
+
+async function renderReports() {
+  if (!requireBranch()) return;
+
+  const today = new Date().toLocaleDateString("en-CA");
+
+  el("pageContent").innerHTML = `
+    <div class="card">
+      <h3>📊 Rapports financiers</h3>
+
+      <p>
+        <strong>${escapeHTML(currentBranch.name)}</strong>
+      </p>
+
+      <label>Type de rapport</label>
+      <select id="reportPeriod" onchange="setReportDates()">
+        <option value="day">Journalier</option>
+        <option value="week">Hebdomadaire</option>
+        <option value="month">Mensuel</option>
+        <option value="custom">Période personnalisée</option>
+      </select>
+
+      <label>Date début</label>
+      <input type="date" id="reportStart" value="${today}">
+
+      <label>Date fin</label>
+      <input type="date" id="reportEnd" value="${today}">
+
+      <button class="btn" onclick="generateReport()">
+        📊 Générer le rapport
+      </button>
+    </div>
+
+    <div id="reportResult"></div>
+  `;
+}
+
+function setReportDates() {
+  const period = document.getElementById("reportPeriod").value;
+  const start = document.getElementById("reportStart");
+  const end = document.getElementById("reportEnd");
+
+  const today = new Date();
+  const date = new Date(today);
+
+  if (period === "custom") return;
+
+  if (period === "week") {
+    const day = (today.getDay() + 6) % 7;
+    date.setDate(today.getDate() - day);
+  }
+
+  if (period === "month") {
+    date.setDate(1);
+  }
+
+  const format = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  start.value = format(date);
+  end.value = format(today);
+}
+
+
+
+async function generateReport() {
+  try {
+    if (!currentBranch) {
+      showMessage("Veuillez sélectionner une pharmacie.", "danger");
+      return;
+    }
+
+    const start = el("reportStart").value;
+    const end = el("reportEnd").value;
+
+    if (!start || !end) {
+      showMessage("Veuillez sélectionner les dates.", "danger");
+      return;
+    }
+
+    if (start > end) {
+      showMessage("La date début doit précéder la date fin.", "danger");
+      return;
+    }
+
+    // Dates de Bujumbura (UTC+3)
+    const startDate = new Date(`${start}T00:00:00+03:00`);
+    const endDate = new Date(`${end}T00:00:00+03:00`);
+    endDate.setUTCDate(endDate.getUTCDate() + 1);
+
+    const startISO = startDate.toISOString();
+    const endISO = endDate.toISOString();
+
+    // 1. VENTES
+    const salesResult = await supabaseClient
+      .from("sales")
+      .select("id, invoice_number, customer_name, total_amount, status, created_at")
+      .eq("branch_id", currentBranch.id)
+      .eq("status", "COMPLETED")
+      .gte("created_at", startISO)
+      .lt("created_at", endISO);
+
+    if (salesResult.error) throw salesResult.error;
+
+    const sales = salesResult.data || [];
+
+    const chiffreAffaires = sales.reduce(
+      (sum, s) => sum + Number(s.total_amount || 0), 0
+    );
+
+    const saleIds = sales.map(s => s.id);
+
+    // 2. PAIEMENTS
+    let payments = [];
+
+    if (saleIds.length > 0) {
+      const paymentResult = await supabaseClient
+        .from("payments")
+        .select("sale_id, payment_method, amount, created_at")
+        .eq("branch_id", currentBranch.id)
+        .in("sale_id", saleIds)
+        .gte("created_at", startISO)
+        .lt("created_at", endISO);
+
+      if (paymentResult.error) throw paymentResult.error;
+
+      payments = paymentResult.data || [];
+    }
+
+    const totalEncaisse = payments.reduce(
+      (sum, p) => sum + Number(p.amount || 0), 0
+    );
+
+    const cash = payments
+      .filter(p => p.payment_method === "CASH")
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const mutuelle = payments
+      .filter(p => p.payment_method === "MUTUELLE")
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const company = payments
+      .filter(p => p.payment_method === "COMPANY")
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    // 3. DEPENSES
+    // IMPORTANT: expenses utilise created_at, pas expense_date
+
+    const expenseResult = await supabaseClient
+      .from("expenses")
+      .select("id, amount, category, description, payment_method, created_at")
+      .eq("branch_id", currentBranch.id)
+      .gte("created_at", startISO)
+      .lt("created_at", endISO);
+
+    if (expenseResult.error) throw expenseResult.error;
+
+    const expenses = expenseResult.data || [];
+
+    const totalExpenses = expenses.reduce(
+      (sum, e) => sum + Number(e.amount || 0), 0
+    );
+
+    const expensesCash = expenses
+      .filter(e => e.payment_method === "CASH")
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+    const expensesLumicash = expenses
+      .filter(e => e.payment_method === "LUMICASH")
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+    // 4. DETTES
+    const dettes = Math.max(0, chiffreAffaires - totalEncaisse);
+
+    // 5. MOUVEMENTS NETS EN ESPECES
+    const soldeNetCash = cash - expensesCash;
+
+    const money = value => formatMoney(value);
+
+    // 6. DETAILS DES VENTES
+    const salesRows = sales.map(s => [
+      escapeHTML(s.invoice_number || ""),
+      escapeHTML(s.customer_name || "Client"),
+      money(s.total_amount),
+      escapeHTML(
+        new Date(s.created_at).toLocaleString("fr-FR", {
+          timeZone: "Africa/Bujumbura"
+        })
+      )
+    ]);
+
+    // 7. DETAILS DES DEPENSES
+    const expenseRows = expenses.map(e => [
+      escapeHTML(
+        new Date(e.created_at).toLocaleString("fr-FR", {
+          timeZone: "Africa/Bujumbura"
+        })
+      ),
+      escapeHTML(e.category || ""),
+      escapeHTML(e.description || ""),
+      escapeHTML(e.payment_method || ""),
+      money(e.amount)
+    ]);
+
+    // 8. AFFICHAGE DU RAPPORT
+    el("reportResult").innerHTML = `
+      <div class="card" id="printReport">
+
+        <h2>📊 RAPPORT FINANCIER</h2>
+        <h3>${escapeHTML(currentBranch.name)}</h3>
+
+        <p>
+          Période : ${escapeHTML(start)} au ${escapeHTML(end)}
+        </p>
+
+        <hr>
+
+        <h3>📈 CHIFFRE D'AFFAIRES</h3>
+        <h2>${money(chiffreAffaires)}</h2>
+        <p>Nombre de ventes : ${sales.length}</p>
+
+        <hr>
+
+        <h3>💳 ENCAISSEMENTS REÇUS</h3>
+        <h2>${money(totalEncaisse)}</h2>
+
+        <p>Espèces : ${money(cash)}</p>
+        <p>Mutuelle : ${money(mutuelle)}</p>
+        <p>Entreprise : ${money(company)}</p>
+
+        <hr>
+
+        <h3>💸 DÉPENSES</h3>
+        <h2>${money(totalExpenses)}</h2>
+
+        <p>Dépenses espèces : ${money(expensesCash)}</p>
+        <p>Dépenses Lumicash : ${money(expensesLumicash)}</p>
+
+        <hr>
+
+        <h3>💰 SITUATION DE CAISSE</h3>
+        <p>Encaissements espèces : ${money(cash)}</p>
+        <p>Dépenses espèces : ${money(expensesCash)}</p>
+
+        <h2>Solde net des mouvements : ${money(soldeNetCash)}</h2>
+
+        <small>
+          Solde calculé sans solde initial ni autres mouvements
+          de caisse enregistrés.
+        </small>
+
+        <hr>
+
+        <h3>📌 DETTES CLIENTS</h3>
+        <h2>${money(dettes)}</h2>
+
+        <hr>
+
+        <h3>📋 DÉTAIL DES VENTES</h3>
+
+        ${genericTableHTML(
+          ["Facture", "Client", "Total", "Date"],
+          salesRows
+        )}
+
+        <hr>
+
+        <h3>📋 DÉTAIL DES DÉPENSES</h3>
+
+        ${genericTableHTML(
+          ["Date", "Catégorie", "Description", "Paiement", "Montant"],
+          expenseRows
+        )}
+
+      </div>
+
+      <button class="btn" onclick="window.print()">
+        🖨️ Imprimer rapport
+      </button>
+    `;
+
+  } catch (error) {
+    console.error("Erreur rapport financier:", error);
+    showMessage(error.message || "Erreur lors de la génération du rapport.", "danger");
+  }
+}
+
+
+  
+
+/* =====================================
+   HISTORIQUE
+===================================== */
+
+
+async function renderHistory() {
+  if (!requireBranch()) return;
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  el("pageContent").innerHTML = `
+    <div class="card">
+      <h3>📚 HISTORIQUE PROFESSIONNEL</h3>
+      <p>Suivi complet des opérations de la pharmacie</p>
+
+      <div class="form-grid">
+        <div>
+          <label>Date début</label>
+          <input type="date" id="historyStart" value="${today}">
+        </div>
+
+        <div>
+          <label>Date fin</label>
+          <input type="date" id="historyEnd" value="${today}">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <button class="btn btn-primary"
+          onclick="loadHistoryData()">
+          🔎 Appliquer
+        </button>
+
+        <button class="btn btn-secondary"
+          onclick="historyToday()">
+          Aujourd'hui
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📊 Vue générale</h3>
+      <div id="historySummary">
+        Chargement...
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📂 Catégories d'historique</h3>
+
+      <div class="form-grid">
+        <button class="btn btn-primary"
+          onclick="loadHistorySection('finance')">
+          💰 Caisse & Dépenses
+        </button>
+
+        <button class="btn btn-primary"
+          onclick="loadHistorySection('stock')">
+          📦 Mouvements de stock
+        </button>
+
+        <button class="btn btn-primary"
+          onclick="loadHistorySection('invoices')">
+          🧾 Factures
+        </button>
+
+        <button class="btn btn-primary"
+          onclick="loadHistorySection('sales')">
+          🛒 Ventes
+        </button>
+
+        <button class="btn btn-primary"
+          onclick="loadHistorySection('activities')">
+          👥 Activités employés
+        </button>
+      </div>
+    </div>
+
+    <div id="historyDetails"></div>
+  `;
+
+  await loadHistoryData();
+}
+
+function historyToday() {
+  const today = new Date().toISOString().slice(0, 10);
+
+  el("historyStart").value = today;
+  el("historyEnd").value = today;
+
+  loadHistoryData();
+}
+
+async function loadHistoryData() {
+  await loadHistorySummary();
+}
+
+
+/* =====================================
+   FIN PARTIE 4/4
+===================================== */
+
+
+function dateRangeISO(date) {
+  const startDate = new Date(date + "T00:00:00");
+  const endDate = new Date(date + "T00:00:00");
+
+  endDate.setDate(endDate.getDate() + 1);
+
+  return {
+    start: startDate.toISOString(),
+    end: endDate.toISOString()
+  };
+}
+  
+
+async function renderCashRegister() {
+  const page = document.getElementById("pageContent");
+  if (!page || !currentBranch) return;
+
+  // Itariki ya telefone
+  const localToday = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  // Kugumana itariki yahiswemwo
+  const previousDate =
+    document.getElementById("cashDate")?.value;
+
+  const selectedDate = previousDate || localToday();
+
+  const money = value =>
+    new Intl.NumberFormat("fr-FR", {
+      maximumFractionDigits: 0
+    }).format(value) + " BIF";
+
+  page.innerHTML = `
+    <h2>💰 Caisse</h2>
+    <p>${escapeHTML(currentBranch.name)}</p>
+
+    <div class="card">
+      <label>Date :</label>
+      <input
+        type="date"
+        id="cashDate"
+        value="${selectedDate}"
+        onchange="renderCashRegister()"
+      >
+    </div>
+
+    <div id="cashRegisterContent">
+      Chargement...
+    </div>
+  `;
+
+  try {
+    const date = document.getElementById("cashDate").value;
+    const range = dateRangeISO(date);
+
+    const [paymentsResult, expensesResult] =
+      await Promise.all([
+
+        // Amafaranga yinjiye
+        supabaseClient
+          .from("payments")
+          .select("amount,payment_method,created_at")
+          .eq("branch_id", currentBranch.id)
+          .gte("created_at", range.start)
+          .lt("created_at", range.end),
+
+        // Amafaranga yakoreshejwe
+        supabaseClient
+          .from("expenses")
+          .select("amount,payment_method,created_at,category")
+          .eq("branch_id", currentBranch.id)
+          .gte("created_at", range.start)
+          .lt("created_at", range.end)
+      ]);
+
+    if (paymentsResult.error) throw paymentsResult.error;
+    if (expensesResult.error) throw expensesResult.error;
+
+    const payments = paymentsResult.data || [];
+    const expenses = expensesResult.data || [];
+
+    // TOTAL Y'AMAFARANGA YINJIYE
+    const totalIn = payments.reduce(
+      (sum, p) => sum + Number(p.amount || 0), 0
+    );
+
+    // TOTAL Y'AMAFARANGA YAKORESHEJWE
+    const totalOut = expenses.reduce(
+      (sum, e) => sum + Number(e.amount || 0), 0
+    );
+
+    // AMAFARANGA ASIGAYE
+    const balance = totalIn - totalOut;
+
+    // ENCAISSEMENTS PAR MODE
+    const cashIn = payments
+      .filter(p => p.payment_method === "CASH")
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const mobileIn = payments
+      .filter(p => p.payment_method === "LUMICASH")
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const bankIn = payments
+      .filter(p => p.payment_method === "BANK")
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    // DEPENSES PAR MODE
+    const cashOut = expenses
+      .filter(e => e.payment_method === "CASH")
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+    const mobileOut = expenses
+      .filter(e => e.payment_method === "LUMICASH")
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+    const bankOut = expenses
+      .filter(e => e.payment_method === "BANK")
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+    // SOLDE PAR MODE
+    const cashBalance = cashIn - cashOut;
+    const mobileBalance = mobileIn - mobileOut;
+    const bankBalance = bankIn - bankOut;
+
+    const content = document.getElementById("cashRegisterContent");
+    if (!content) return;
+
+    content.innerHTML = `
+      <div class="card">
+        <h3>💵 Total encaissé</h3>
+        <h2>${money(totalIn)}</h2>
+      </div>
+
+      <div class="card">
+        <h3>💸 Total dépenses</h3>
+        <h2>${money(totalOut)}</h2>
+      </div>
+
+      <div class="card" style="
+        border-left:5px solid #0d9488;
+        background:#f0fdfa;
+      ">
+        <h3>💰 Reste en caisse</h3>
+        <h1 style="color:${balance >= 0 ? "#047857" : "#dc2626"}">
+          ${money(balance)}
+        </h1>
+        <p>Total encaissé − Total dépenses</p>
+      </div>
+
+      <div class="card">
+        <h3>📥 Détail des encaissements</h3>
+
+        <p>Espèces (CASH):
+          <strong>${money(cashIn)}</strong>
+        </p>
+
+        <p>Lumicash:
+          <strong>${money(mobileIn)}</strong>
+        </p>
+
+        <p>Banque:
+          <strong>${money(bankIn)}</strong>
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>📤 Détail des dépenses</h3>
+
+        <p>Espèces (CASH):
+          <strong>${money(cashOut)}</strong>
+        </p>
+
+        <p>Lumicash:
+          <strong>${money(mobileOut)}</strong>
+        </p>
+
+        <p>Banque:
+          <strong>${money(bankOut)}</strong>
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>📊 Solde par mode de paiement</h3>
+
+        <p>Reste espèces:
+          <strong>${money(cashBalance)}</strong>
+        </p>
+
+        <p>Reste Lumicash:
+          <strong>${money(mobileBalance)}</strong>
+        </p>
+
+        <p>Reste banque:
+          <strong>${money(bankBalance)}</strong>
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>📋 Résumé</h3>
+
+        <p>Nombre de paiements:
+          <strong>${payments.length}</strong>
+        </p>
+
+        <p>Nombre de dépenses:
+          <strong>${expenses.length}</strong>
+        </p>
+
+        <p>Date:
+          <strong>${escapeHTML(date)}</strong>
+        </p>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("Erreur caisse:", error);
+
+    const content = document.getElementById("cashRegisterContent");
+
+    if (content) {
+      content.innerHTML = `
+        <div class="card" style="color:red">
+          Erreur de chargement de la caisse:
+          ${escapeHTML(error.message)}
+        </div>
+      `;
+    }
+  }
+}
+
+
+
+    
+
+
+async function renderExpenses() {
+  const page = document.getElementById("pageContent");
+  if (!page || !currentBranch) return;
+
+  // Gukoresha itariki yo muri timezone ya telefone
+  // aho gukoresha UTC
+  const localToday = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  // Kugumana itariki umukoresha yahisemwo
+  const previousDate =
+    document.getElementById("expenseDate")?.value;
+
+  const selectedDate = previousDate || localToday();
+
+  const money = value =>
+    new Intl.NumberFormat("fr-FR", {
+      maximumFractionDigits: 0
+    }).format(value) + " BIF";
+
+  page.innerHTML = `
+    <h2>💸 Gestion des dépenses</h2>
+    <p>${escapeHTML(currentBranch.name)}</p>
+
+    <div class="card">
+      <h3>Nouvelle dépense</h3>
+
+      <label>Catégorie</label>
+      <input id="expenseCategory"
+        placeholder="Ex: Transport, Loyer, Électricité">
+
+      <label>Montant (BIF)</label>
+      <input id="expenseAmount"
+        type="number" min="1" placeholder="Montant">
+
+      <label>Mode de paiement</label>
+      <select id="expenseMethod">
+        <option value="CASH">Espèces</option>
+        <option value="LUMICASH">Lumicash</option>
+        <option value="BANK">Banque</option>
+      </select>
+
+      <label>Description</label>
+      <textarea id="expenseDescription"
+        placeholder="Détails de la dépense"></textarea>
+
+      <button onclick="saveExpense()">
+        Enregistrer la dépense
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>Historique des dépenses</h3>
+
+      <label>Date :</label>
+      <input type="date"
+        id="expenseDate"
+        value="${selectedDate}"
+        onchange="renderExpenses()">
+
+      <div id="expensesList">
+        Chargement...
+      </div>
+    </div>
+  `;
+
+  try {
+    const date = selectedDate;
+    const [year, month, day] = date.split("-").map(Number);
+
+    // Début et fin du jour dans le fuseau local
+    const start = new Date(year, month - 1, day);
+    const end = new Date(year, month - 1, day + 1);
+
+    const { data, error } = await supabaseClient
+      .from("expenses")
+      .select("*")
+      .eq("branch_id", currentBranch.id)
+      .gte("created_at", start.toISOString())
+      .lt("created_at", end.toISOString())
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const expenses = data || [];
+
+    const total = expenses.reduce(
+      (sum, e) => sum + Number(e.amount || 0),
+      0
+    );
+
+    const list = document.getElementById("expensesList");
+    if (!list) return;
+
+    list.innerHTML = `
+      <div class="card">
+        <h3>Total dépenses : ${money(total)}</h3>
+        <p>Nombre de dépenses : ${expenses.length}</p>
+      </div>
+
+      ${
+        expenses.length
+          ? expenses.map(e => `
+            <div class="card">
+              <strong>${escapeHTML(e.category || "")}</strong>
+              <p>${escapeHTML(e.description || "")}</p>
+              <h3>${money(Number(e.amount || 0))}</h3>
+              <p>Mode : ${escapeHTML(e.payment_method || "")}</p>
+              <small>
+                ${new Date(e.created_at).toLocaleString("fr-FR")}
+              </small>
+            </div>
+          `).join("")
+          : "<p>Aucune dépense pour cette date.</p>"
+      }
+    `;
+
+  } catch (error) {
+    console.error("Erreur dépenses :", error);
+
+    const list = document.getElementById("expensesList");
+
+    if (list) {
+      list.innerHTML = `
+        <p style="color:red">
+          Erreur de chargement : ${escapeHTML(error.message)}
+        </p>
+      `;
+    }
+  }
+}
+
+
+
+
+  
+
+async function saveExpense() {
+  if (!currentBranch || !currentUser) {
+    alert("Utilisateur ou pharmacie non sélectionné.");
+    return;
+  }
+
+  const category = document.getElementById("expenseCategory").value.trim();
+  const amount = Number(document.getElementById("expenseAmount").value);
+  const payment_method = document.getElementById("expenseMethod").value;
+  const description = document.getElementById("expenseDescription").value.trim();
+
+  if (!category || !amount || amount <= 0) {
+    alert("Veuillez remplir la catégorie et le montant.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("expenses")
+    .insert({
+      branch_id: currentBranch.id,
+      amount,
+      category,
+      description,
+      payment_method,
+      created_by: currentUser.id
+    });
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Dépense enregistrée avec succès !");
+  await renderExpenses();
+}
+
+
+async function loadHistorySummary() {
+  const startDate = el("historyStart")?.value;
+  const endDate = el("historyEnd")?.value;
+
+  const summary = el("historySummary");
+
+  if (!startDate || !endDate || !summary || !currentBranch) {
+    return;
+  }
+
+  if (startDate > endDate) {
+    summary.innerHTML =
+      '<p class="text-danger">Date de début invalide.</p>';
+    return;
+  }
+
+  summary.innerHTML = "Chargement des données financières...";
+
+  try {
+    const startRange = dateRangeISO(startDate);
+    const endRange = dateRangeISO(endDate);
+
+    const [salesResult, paymentsResult, expensesResult] =
+      await Promise.all([
+
+        // Ventes de la période
+        supabaseClient
+          .from("sales")
+          .select("id,invoice_number,total_amount,status")
+          .eq("branch_id", currentBranch.id)
+          .gte("created_at", startRange.start)
+          .lt("created_at", endRange.end),
+
+        // Encaissements réels de la période
+        supabaseClient
+          .from("payments")
+          .select("sale_id,amount,payment_method")
+          .eq("branch_id", currentBranch.id)
+          .gte("created_at", startRange.start)
+          .lt("created_at", endRange.end),
+
+        // Dépenses de la période
+        supabaseClient
+          .from("expenses")
+          .select("amount,payment_method")
+          .eq("branch_id", currentBranch.id)
+          .gte("created_at", startRange.start)
+          .lt("created_at", endRange.end)
+      ]);
+
+    if (salesResult.error) throw salesResult.error;
+    if (paymentsResult.error) throw paymentsResult.error;
+    if (expensesResult.error) throw expensesResult.error;
+
+    const sales = (salesResult.data || []).filter(
+      s => String(s.status || "").toUpperCase() === "COMPLETED"
+    );
+
+    const payments = paymentsResult.data || [];
+    const expenses = expensesResult.data || [];
+
+    const sum = (items, field) =>
+      items.reduce(
+        (total, item) => total + Number(item[field] || 0),
+        0
+      );
+
+    // Chiffre d'affaires
+    const revenue = sum(sales, "total_amount");
+
+    // Encaissements par méthode
+    const cashIn = payments
+      .filter(p => p.payment_method === "CASH")
+      .reduce((s, p) => s + Number(p.amount || 0), 0);
+
+    const mobileIn = payments
+      .filter(p => p.payment_method === "LUMICASH")
+      .reduce((s, p) => s + Number(p.amount || 0), 0);
+
+    const bankIn = payments
+      .filter(p => p.payment_method === "BANK")
+      .reduce((s, p) => s + Number(p.amount || 0), 0);
+
+    const totalPaid = sum(payments, "amount");
+
+    // Dépenses par méthode
+    const cashOut = expenses
+      .filter(e => e.payment_method === "CASH")
+      .reduce((s, e) => s + Number(e.amount || 0), 0);
+
+    const mobileOut = expenses
+      .filter(e => e.payment_method === "LUMICASH")
+      .reduce((s, e) => s + Number(e.amount || 0), 0);
+
+    const bankOut = expenses
+      .filter(e => e.payment_method === "BANK")
+      .reduce((s, e) => s + Number(e.amount || 0), 0);
+
+    const totalExpenses = sum(expenses, "amount");
+
+    // Calcul des soldes clients sur les ventes de la période
+    let remaining = 0;
+
+    if (sales.length > 0) {
+      const saleIds = sales.map(s => s.id);
+
+      const { data: allSalePayments, error: paymentError } =
+        await supabaseClient
+          .from("payments")
+          .select("sale_id,amount")
+          .eq("branch_id", currentBranch.id)
+          .in("sale_id", saleIds);
+
+      if (paymentError) throw paymentError;
+
+      const paidBySale = {};
+
+      (allSalePayments || []).forEach(p => {
+        paidBySale[p.sale_id] =
+          (paidBySale[p.sale_id] || 0) +
+          Number(p.amount || 0);
+      });
+
+      remaining = sales.reduce((total, sale) => {
+        const due = Math.max(
+          0,
+          Number(sale.total_amount || 0) -
+          (paidBySale[sale.id] || 0)
+        );
+
+        return total + due;
+      }, 0);
+    }
+
+    // Soldes nets par moyen de paiement
+    const cashBalance = cashIn - cashOut;
+    const mobileBalance = mobileIn - mobileOut;
+    const bankBalance = bankIn - bankOut;
+
+    const money = value =>
+      new Intl.NumberFormat("fr-FR", {
+        maximumFractionDigits: 0
+      }).format(value) + " BIF";
+
+    summary.innerHTML = `
+      <div class="form-grid">
+
+        <div class="card">
+          <h4>📈 Chiffre d'affaires</h4>
+          <h2>${money(revenue)}</h2>
+        </div>
+
+        <div class="card">
+          <h4>💰 Total encaissé</h4>
+          <h2>${money(totalPaid)}</h2>
+        </div>
+
+        <div class="card">
+          <h4>💸 Total dépenses</h4>
+          <h2>${money(totalExpenses)}</h2>
+        </div>
+
+        <div class="card">
+          <h4>⏳ Reste à payer</h4>
+          <h2>${money(remaining)}</h2>
+        </div>
+
+        <div class="card">
+          <h4>🛒 Nombre de ventes</h4>
+          <h2>${sales.length}</h2>
+        </div>
+
+        <div class="card">
+          <h4>🧾 Factures émises</h4>
+          <h2>${sales.filter(s => s.invoice_number).length}</h2>
+        </div>
+
+      </div>
+
+      <h3>💳 Détail des encaissements</h3>
+
+      <div class="card">
+        <p>Espèces : <strong>${money(cashIn)}</strong></p>
+        <p>Lumicash : <strong>${money(mobileIn)}</strong></p>
+        <p>Banque : <strong>${money(bankIn)}</strong></p>
+      </div>
+
+      <h3>💸 Détail des dépenses</h3>
+
+      <div class="card">
+        <p>Espèces : <strong>${money(cashOut)}</strong></p>
+        <p>Lumicash : <strong>${money(mobileOut)}</strong></p>
+        <p>Banque : <strong>${money(bankOut)}</strong></p>
+      </div>
+
+      <h3>🏦 Soldes nets par mode de paiement</h3>
+
+      <div class="card">
+        <p>Solde espèces :
+          <strong>${money(cashBalance)}</strong>
+        </p>
+
+        <p>Solde Lumicash :
+          <strong>${money(mobileBalance)}</strong>
+        </p>
+
+        <p>Solde Banque :
+          <strong>${money(bankBalance)}</strong>
+        </p>
+      </div>
+
+      <p>
+        <small>
+          Période : ${escapeHTML(startDate)}
+          au ${escapeHTML(endDate)}
+        </small>
+      </p>
+    `;
+
+  } catch (error) {
+    console.error("Erreur historique financier:", error);
+
+    summary.innerHTML = `
+      <p class="text-danger">
+        Erreur : ${escapeHTML(error.message)}
+      </p>
+    `;
+  }
+}
+
+
+async function renderDebts() {
+  if (!requireBranch()) return;
+
+  el("pageContent").innerHTML = `
+    <div class="card">
+      <h3>📑 Dettes & Recouvrement</h3>
+      <p class="muted">Chargement des dettes...</p>
+    </div>
+  `;
+
+  try {
+    const { data: debts, error } = await supabaseClient
+      .from("v_all_debts")
+      .select("*")
+      .eq("branch_id", currentBranch.id)
+      .order("days_outstanding", { ascending: false });
+
+    if (error) throw error;
+
+    const allDebts = debts || [];
+
+    const pendingDebts = allDebts.filter(
+      debt => Number(debt.balance || 0) > 0.01
+    );
+
+    const totalOriginal = pendingDebts.reduce(
+      (sum, debt) => sum + Number(debt.original_amount || 0),
+      0
+    );
+
+    const totalPaid = pendingDebts.reduce(
+      (sum, debt) => sum + Number(debt.paid_amount || 0),
+      0
+    );
+
+    const totalBalance = pendingDebts.reduce(
+      (sum, debt) => sum + Number(debt.balance || 0),
+      0
+    );
+
+    const individualDebts = pendingDebts.filter(
+      debt => debt.debtor_type === "INDIVIDUEL"
+    );
+
+    const companyDebts = pendingDebts.filter(
+      debt => debt.debtor_type !== "INDIVIDUEL"
+    );
+
+    const statusLabel = status => {
+      if (status === "PAYÉ") return "Payé";
+      if (status === "PARTIEL") return "Partiellement payé";
+      return "Non payé";
+    };
+
+    const makeRows = list => list.map(debt => {
+      const payer = debt.payer_type === "COMPANY"
+        ? "Entreprise / Assurance"
+        : "Patient";
+
+      const action = debt.payer_type === "COMPANY"
+        ? "Paiement entreprise"
+        : "Encaisser";
+
+      return [
+        escapeHTML(debt.debtor_name || "Client sans nom"),
+        escapeHTML(debt.invoice_number || "-"),
+        escapeHTML(payer),
+        formatMoney(debt.original_amount),
+        formatMoney(debt.paid_amount),
+        `<strong style="color:#dc2626">
+          ${formatMoney(debt.balance)}
+        </strong>`,
+        escapeHTML(statusLabel(debt.payment_status)),
+        `<button class="btn"
+          onclick="openDebtPayment('${debt.sale_id}', '${debt.payer_type}', ${Number(debt.balance)})">
+          ${action}
+        </button>`
+      ];
+    });
+
+    el("pageContent").innerHTML = `
+      <div class="card">
+        <h3>📑 Dettes & Recouvrement</h3>
+
+        <div class="grid grid-3">
+          <div class="card">
+            <p>Total initial des dettes ouvertes</p>
+            <h3>${formatMoney(totalOriginal)}</h3>
+          </div>
+
+          <div class="card">
+            <p>Déjà payé sur ces dettes</p>
+            <h3 style="color:#16a34a">
+              ${formatMoney(totalPaid)}
+            </h3>
+          </div>
+
+          <div class="card">
+            <p>Reste à recouvrer</p>
+            <h3 style="color:#dc2626">
+              ${formatMoney(totalBalance)}
+            </h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>👤 Dettes des clients individuels</h3>
+
+        ${individualDebts.length
+          ? genericTableHTML(
+              [
+                "Client",
+                "Facture",
+                "Payeur",
+                "Montant initial",
+                "Payé",
+                "Solde",
+                "Statut",
+                "Action"
+              ],
+              makeRows(individualDebts)
+            )
+          : '<p class="muted">Aucune dette individuelle.</p>'
+        }
+      </div>
+
+      <div class="card">
+        <h3>🏢 Dettes des entreprises et assurances</h3>
+
+        ${companyDebts.length
+          ? genericTableHTML(
+              [
+                "Entreprise",
+                "Facture",
+                "Payeur",
+                "Montant initial",
+                "Payé",
+                "Solde",
+                "Statut",
+                "Action"
+              ],
+              makeRows(companyDebts)
+            )
+          : '<p class="muted">Aucune dette d’entreprise.</p>'
+        }
+      </div>
+
+      <div class="card">
+        <h3>✅ Historique des dettes entièrement réglées</h3>
+        <p class="muted">
+          Les factures soldées ne sont pas affichées dans les listes
+          de recouvrement ci-dessus.
+        </p>
+        <p>
+          Nombre de lignes soldées :
+          <strong>${allDebts.filter(
+            debt => Number(debt.balance || 0) <= 0.01
+          ).length}</strong>
+        </p>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("Erreur renderDebts :", error);
+
+    el("pageContent").innerHTML = `
+      <div class="card" style="color:#dc2626">
+        <h3>Erreur de chargement des dettes</h3>
+        <p>${escapeHTML(error.message || "Erreur inconnue")}</p>
+      </div>
+    `;
+  }
+}
+
+  
+async function openDebtPayment(saleId, payerType, displayedBalance) {
+  if (!requireBranch()) return;
+
+  try {
+    // 1. Relire le solde réel avant tout encaissement
+    const { data: debt, error: debtError } = await supabaseClient
+      .from("v_all_debts")
+      .select("*")
+      .eq("sale_id", saleId)
+      .eq("branch_id", currentBranch.id)
+      .eq("payer_type", payerType)
+      .maybeSingle();
+
+    if (debtError) throw debtError;
+
+    if (!debt) {
+      throw new Error("Cette dette est introuvable.");
+    }
+
+    const balance = Number(debt.balance || 0);
+
+    if (balance <= 0.01) {
+      showMessage("Cette dette est déjà entièrement payée.", "warning");
+      await renderDebts();
+      return;
+    }
+
+    // 2. Demander le montant réellement reçu
+    const amountInput = window.prompt(
+      "Solde restant : " + formatMoney(balance) +
+      "\n\nEntrez le montant réellement reçu :"
+    );
+
+    if (amountInput === null) return;
+
+    const amount = Number(amountInput.replace(",", "."));
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showMessage("Montant invalide.", "warning");
+      return;
+    }
+
+    if (amount > balance + 0.01) {
+      showMessage(
+        "Le montant dépasse le solde restant : " + formatMoney(balance),
+        "warning"
+      );
+      return;
+    }
+
+    // 3. Choisir le mode de paiement
+    const methodInput = window.prompt(
+      "Mode de paiement :\n" +
+      "1 = Espèces (CASH)\n" +
+      "2 = Lumicash (LUMICASH)\n" +
+      "3 = Autre (OTHER)\n\n" +
+      "Entrez 1, 2 ou 3 :"
+    );
+
+    if (methodInput === null) return;
+
+    const methods = {
+      "1": "CASH",
+      "2": "LUMICASH",
+      "3": "OTHER"
+    };
+
+    const paymentMethod = methods[methodInput.trim()];
+
+    if (!paymentMethod) {
+      showMessage("Mode de paiement invalide.", "warning");
+      return;
+    }
+
+    const reference = window.prompt(
+      "Référence du paiement (facultatif) :"
+    );
+
+    if (reference === null) return;
+
+    const confirmed = window.confirm(
+      "Confirmez-vous avoir réellement reçu " +
+      formatMoney(amount) + " ?"
+    );
+
+    if (!confirmed) return;
+
+    // 4. ENCAISSEMENT PATIENT / CLIENT INDIVIDUEL
+    if (payerType === "PATIENT") {
+      const { data, error } = await supabaseClient.rpc(
+        "record_payment",
+        {
+          p_sale_id: saleId,
+          p_amount: amount,
+          p_payment_method: paymentMethod,
+          p_organization_name: null,
+          p_purchase_order_number:
+            debt.purchase_order_number || null,
+          p_reference_number: reference.trim() || null
+        }
+      );
+
+      if (error) throw error;
+
+      console.log("Paiement patient enregistré :", data);
+    }
+
+    // 5. ENCAISSEMENT ENTREPRISE / ASSURANCE
+    else if (payerType === "COMPANY") {
+      if (!debt.debtor_id) {
+        throw new Error(
+          "Identifiant de l'entreprise introuvable."
+        );
+      }
+
+      const { data, error } = await supabaseClient.rpc(
+        "record_company_payment_batch",
+        {
+          p_branch_id: currentBranch.id,
+          p_company_id: debt.debtor_id,
+          p_allocations: [
+            {
+              sale_id: saleId,
+              amount: amount
+            }
+          ],
+          p_payment_method: paymentMethod,
+          p_reference_number: reference.trim() || null
+        }
+      );
+
+      if (error) throw error;
+
+      console.log("Paiement entreprise enregistré :", data);
+    }
+
+    else {
+      throw new Error("Type de payeur non reconnu.");
+    }
+
+    showMessage(
+      "Paiement enregistré avec succès : " + formatMoney(amount),
+      "success"
+    );
+
+    // 6. Actualiser automatiquement les dettes
+    await renderDebts();
+
+  } catch (error) {
+    console.error("Erreur recouvrement :", error);
+
+    showMessage(
+      "Erreur lors de l'encaissement : " + error.message,
+      "danger"
+    );
+  }
+}
+
+
+async function renderCompanyPayments() {
+  if (!requireBranch()) return;
+
+  const content = el("pageContent");
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>🏢 Paiements des entreprises</h3>
+      <p class="muted">Chargement des paiements...</p>
+    </div>
+  `;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("v_company_patient_payments")
+      .select("*")
+      .eq("branch_id", currentBranch.id)
+      .order("date_paiement", { ascending: false });
+
+    if (error) throw error;
+
+    companyPaymentsData = data || [];
+
+    renderCompanyPaymentsTable();
+
+  } catch (error) {
+    console.error("Erreur renderCompanyPayments:", error);
+
+    content.innerHTML = `
+      <div class="card" style="color:#dc2626">
+        <h3>Erreur de chargement</h3>
+        <p>${escapeHTML(error.message || "Erreur inconnue")}</p>
+      </div>
+    `;
+  }
+}
+
+
+/* =====================================
+   AFFICHAGE ET FILTRES DES PAIEMENTS
+===================================== */
+
+function renderCompanyPaymentsTable() {
+  const content = el("pageContent");
+
+  if (!content) return;
+
+  const search = (
+    el("companyPaymentSearch")?.value || ""
+  ).toLowerCase().trim();
+
+  const companyFilter =
+    el("companyPaymentCompany")?.value || "";
+
+  const dateFrom =
+    el("companyPaymentFrom")?.value || "";
+
+  const dateTo =
+    el("companyPaymentTo")?.value || "";
+
+  const filtered = companyPaymentsData.filter(payment => {
+    const date = payment.date_paiement
+      ? new Date(payment.date_paiement)
+      : null;
+
+    const dateString = date && !isNaN(date)
+      ? date.toISOString().slice(0, 10)
+      : "";
+
+    const searchable = [
+      payment.entreprise,
+      payment.nom_patient,
+      payment.telephone_patient,
+      payment.facture,
+      payment.reference_paiement,
+      payment.numero_recu,
+      payment.mode_paiement
+    ].join(" ").toLowerCase();
+
+    if (search && !searchable.includes(search)) {
+      return false;
+    }
+
+    if (
+      companyFilter &&
+      payment.entreprise !== companyFilter
+    ) {
+      return false;
+    }
+
+    if (dateFrom && dateString < dateFrom) {
+      return false;
+    }
+
+    if (dateTo && dateString > dateTo) {
+      return false;
+    }
+
+    return true;
+  });
+
+  const totalPaid = filtered.reduce(
+    (sum, p) =>
+      sum + Number(p.montant_paye_pour_patient || 0),
+    0
+  );
+
+  const totalDebt = filtered.reduce(
+    (sum, p) =>
+      sum + Number(p.dette_initiale || 0),
+    0
+  );
+
+  const companies = [
+    ...new Set(
+      companyPaymentsData
+        .map(p => p.entreprise)
+        .filter(Boolean)
+    )
+  ].sort();
+
+  const companyOptions = companies.map(company => `
+    <option
+      value="${escapeHTML(company)}"
+      ${companyFilter === company ? "selected" : ""}
+    >
+      ${escapeHTML(company)}
+    </option>
+  `).join("");
+
+  const rows = filtered.map(payment => {
+    const date = payment.date_paiement
+      ? new Date(payment.date_paiement).toLocaleString("fr-FR")
+      : "-";
+
+    const balance = Number(payment.reste_a_payer || 0);
+
+    const statusColor = balance <= 0.01
+      ? "#16a34a"
+      : "#dc2626";
+
+    return [
+      escapeHTML(date),
+      `<strong>${escapeHTML(payment.entreprise || "-")}</strong>`,
+      escapeHTML(payment.nom_patient || "-"),
+      escapeHTML(payment.telephone_patient || "-"),
+      escapeHTML(payment.facture || "-"),
+      formatMoney(payment.montant_paye_pour_patient),
+      escapeHTML(payment.mode_paiement || "-"),
+      `<strong style="color:${statusColor}">
+        ${formatMoney(balance)}
+      </strong>`,
+      escapeHTML(payment.numero_recu || "-")
+    ];
+  });
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>🏢 Paiements des entreprises</h3>
+
+      <p class="muted">
+        Historique des paiements effectués par les entreprises
+        et assurances pour les patients de cette pharmacie.
+      </p>
+
+      <div class="grid grid-3">
+        <div class="card">
+          <p>Nombre de paiements</p>
+          <h3>${filtered.length}</h3>
+        </div>
+
+        <div class="card">
+          <p>Total payé par les entreprises</p>
+          <h3 style="color:#16a34a">
+            ${formatMoney(totalPaid)}
+          </h3>
+        </div>
+
+        <div class="card">
+          <p>Montant initial des factures concernées</p>
+          <h3>${formatMoney(totalDebt)}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔎 Recherche et filtres</h3>
+
+      <div class="grid grid-2">
+        <div>
+          <label>Rechercher</label>
+          <input
+            id="companyPaymentSearch"
+            type="search"
+            placeholder="Patient, téléphone, facture, reçu..."
+            value="${escapeHTML(search)}"
+            oninput="renderCompanyPaymentsTable()"
+          >
+        </div>
+
+        <div>
+          <label>Entreprise / Assurance</label>
+          <select
+            id="companyPaymentCompany"
+            onchange="renderCompanyPaymentsTable()"
+          >
+            <option value="">Toutes les entreprises</option>
+            ${companyOptions}
+          </select>
+        </div>
+
+        <div>
+          <label>Date début</label>
+          <input
+            id="companyPaymentFrom"
+            type="date"
+            value="${escapeHTML(dateFrom)}"
+            onchange="renderCompanyPaymentsTable()"
+          >
+        </div>
+
+        <div>
+          <label>Date fin</label>
+          <input
+            id="companyPaymentTo"
+            type="date"
+            value="${escapeHTML(dateTo)}"
+            onchange="renderCompanyPaymentsTable()"
+          >
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+        <button class="btn" onclick="resetCompanyPaymentFilters()">
+          Réinitialiser les filtres
+        </button>
+
+        <button class="btn" onclick="printCompanyPayments()">
+          🖨️ Imprimer le rapport
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Détail des paiements</h3>
+
+      <p class="muted">
+        ${filtered.length} paiement(s) trouvé(s).
+      </p>
+
+      ${
+        filtered.length
+          ? genericTableHTML(
+              [
+                "Date paiement",
+                "Entreprise",
+                "Patient",
+                "Téléphone",
+                "Facture",
+                "Montant payé",
+                "Mode paiement",
+                "Solde actuel",
+                "N° reçu"
+              ],
+              rows
+            )
+          : '<p class="muted">Aucun paiement trouvé.</p>'
+      }
+    </div>
+  `;
+}
+
+
+/* =====================================
+   REINITIALISER LES FILTRES
+===================================== */
+
+function resetCompanyPaymentFilters() {
+  const search = el("companyPaymentSearch");
+  const company = el("companyPaymentCompany");
+  const from = el("companyPaymentFrom");
+  const to = el("companyPaymentTo");
+
+  if (search) search.value = "";
+  if (company) company.value = "";
+  if (from) from.value = "";
+  if (to) to.value = "";
+
+  renderCompanyPaymentsTable();
+}
+
+
+/* =====================================
+   IMPRESSION DU RAPPORT
+===================================== */
+
+function printCompanyPayments() {
+  const search = (
+    el("companyPaymentSearch")?.value || ""
+  ).toLowerCase().trim();
+
+  const companyFilter =
+    el("companyPaymentCompany")?.value || "";
+
+  const dateFrom =
+    el("companyPaymentFrom")?.value || "";
+
+  const dateTo =
+    el("companyPaymentTo")?.value || "";
+
+  const filtered = companyPaymentsData.filter(payment => {
+    const date = payment.date_paiement
+      ? new Date(payment.date_paiement)
+      : null;
+
+    const dateString = date && !isNaN(date)
+      ? date.toISOString().slice(0, 10)
+      : "";
+
+    const searchable = [
+      payment.entreprise,
+      payment.nom_patient,
+      payment.telephone_patient,
+      payment.facture,
+      payment.reference_paiement,
+      payment.numero_recu,
+      payment.mode_paiement
+    ].join(" ").toLowerCase();
+
+    if (search && !searchable.includes(search)) return false;
+    if (companyFilter && payment.entreprise !== companyFilter) return false;
+    if (dateFrom && dateString < dateFrom) return false;
+    if (dateTo && dateString > dateTo) return false;
+
+    return true;
+  });
+
+  const total = filtered.reduce(
+    (sum, p) =>
+      sum + Number(p.montant_paye_pour_patient || 0),
+    0
+  );
+
+  const tableRows = filtered.map(p => `
+    <tr>
+      <td>${escapeHTML(
+        p.date_paiement
+          ? new Date(p.date_paiement).toLocaleString("fr-FR")
+          : "-"
+      )}</td>
+      <td>${escapeHTML(p.entreprise || "-")}</td>
+      <td>${escapeHTML(p.nom_patient || "-")}</td>
+      <td>${escapeHTML(p.telephone_patient || "-")}</td>
+      <td>${escapeHTML(p.facture || "-")}</td>
+      <td>${formatMoney(p.montant_paye_pour_patient)}</td>
+      <td>${escapeHTML(p.mode_paiement || "-")}</td>
+      <td>${formatMoney(p.reste_a_payer)}</td>
+      <td>${escapeHTML(p.numero_recu || "-")}</td>
+    </tr>
+  `).join("");
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    showMessage(
+      "Autorisez les fenêtres pop-up pour imprimer le rapport.",
+      "warning"
+    );
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <title>Paiements des entreprises</title>
+
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 25px;
+          color: #222;
+        }
+
+        h2 {
+          color: #075e54;
+          text-align: center;
+        }
+
+        .info {
+          margin-bottom: 20px;
+          text-align: center;
+        }
+
+        .total {
+          font-size: 18px;
+          font-weight: bold;
+          margin: 20px 0;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 11px;
+        }
+
+        th, td {
+          border: 1px solid #ccc;
+          padding: 7px;
+          text-align: left;
+        }
+
+        th {
+          background: #e8f3f1;
+        }
+
+        @media print {
+          body {
+            padding: 0;
+          }
+        }
+      </style>
+    </head>
+
+    <body>
+      <h2>PHARMACIE RAMBA</h2>
+
+      <div class="info">
+        <h3>Rapport des paiements des entreprises</h3>
+        <p>Pharmacie : ${escapeHTML(currentBranch?.name || "-")}</p>
+        <p>Date d'impression : ${new Date().toLocaleString("fr-FR")}</p>
+      </div>
+
+      <div class="total">
+        Nombre de paiements : ${filtered.length}<br>
+        Total payé : ${formatMoney(total)}
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Entreprise</th>
+            <th>Patient</th>
+            <th>Téléphone</th>
+            <th>Facture</th>
+            <th>Payé</th>
+            <th>Mode</th>
+            <th>Solde actuel</th>
+            <th>Reçu</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+
+  printWindow.onload = () => {
+    printWindow.focus();
+    printWindow.print();
+  };
+}
+
+
+
+
+
+  
+
+</script>
+</body>
+</html>
