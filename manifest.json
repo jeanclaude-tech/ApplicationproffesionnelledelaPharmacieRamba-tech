@@ -1,0 +1,23 @@
+
+{
+  "id": "./",
+  "name": "PHARMACIE RAMBA ERP",
+  "short_name": "RAMBA ERP",
+  "description": "Gestion intégrée des pharmacies Ramba",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#075e54",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
